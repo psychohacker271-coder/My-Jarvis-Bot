@@ -251,11 +251,14 @@ async def chat(request: Request, x_annu_token: str | None = Header(default=None)
 # Roman Hinglish uses the Indian-English voice; Devanagari Hindi uses Hindi voices.
 # Small per-character prosody differences help preserve each character's identity.
 EDGE_VOICE_MAP = {
+    # English and roman-script Hinglish use six distinct Indian-English voice identities.
+    # Devanagari Hindi uses the two Hindi neural voices in this profile set; prosody varies
+    # per character, but this does not create six different Hindi voice identities.
     "nexora": {"en": "en-IN-NeerjaNeural", "hi": "hi-IN-SwaraNeural", "rate": "+0%", "pitch": "+0Hz"},
-    "kai":    {"en": "en-IN-PrabhatNeural", "hi": "hi-IN-MadhurNeural", "rate": "+8%", "pitch": "+3Hz"},
-    "ryan":   {"en": "en-IN-KunalNeural", "hi": "hi-IN-KunalNeural", "rate": "-3%", "pitch": "-2Hz"},
-    "maya":   {"en": "en-IN-AnanyaNeural", "hi": "hi-IN-AnanyaNeural", "rate": "-5%", "pitch": "+1Hz"},
-    "angel":  {"en": "en-IN-KavyaNeural", "hi": "hi-IN-KavyaNeural", "rate": "+7%", "pitch": "+4Hz"},
+    "kai":    {"en": "en-IN-PrabhatNeural", "hi": "hi-IN-MadhurNeural", "rate": "+6%", "pitch": "+2Hz"},
+    "ryan":   {"en": "en-IN-KunalNeural", "hi": "hi-IN-MadhurNeural", "rate": "-7%", "pitch": "-3Hz"},
+    "maya":   {"en": "en-IN-AnanyaNeural", "hi": "hi-IN-SwaraNeural", "rate": "-4%", "pitch": "+1Hz"},
+    "angel":  {"en": "en-IN-KavyaNeural", "hi": "hi-IN-SwaraNeural", "rate": "+7%", "pitch": "+3Hz"},
     "riya":   {"en": "en-IN-AashiNeural", "hi": "hi-IN-SwaraNeural", "rate": "-2%", "pitch": "-1Hz"},
 }
 
