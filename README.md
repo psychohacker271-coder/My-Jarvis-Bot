@@ -1,11 +1,11 @@
 # NEXORA AI
 
-A voice-first personal AI companion project. The live web/PWA application is hosted on Hatchable; this repository branch records project documentation and the local Windows brain helper.
+A voice-first personal AI companion project. The live web/PWA application is hosted on Hatchable; this repository branch records project documentation and the local Windows brain helper. Hatchable remains the live application source of truth.
 
 ## Live app
 https://nexora-ai-nv88.hatchable.site
 
-- Current live Hatchable version: **v71**
+- Current live Hatchable version: **v77**
 - Hatchable project: `proj_LfgsvYRQRBpg`
 - Hatchable is the deployment source of truth. This GitHub branch is project documentation and local helper code, not the live app source or an APK.
 
@@ -20,7 +20,7 @@ https://nexora-ai-nv88.hatchable.site
 All characters are AI companions, not real people. Character conversations should remain age-appropriate, respectful and non-possessive.
 
 ## Full-body model assets
-The Hatchable project contains five local GLB 2.0 files under `public/models/`: `kai-human.glb`, `ryan-human.glb`, `maya-human.glb`, `angel-human.glb` and `riya-human.glb`. All five returned HTTP 200 after the v68 deployment and passed GLB 2.0 header/length checks. Each has a skinned mesh, 34 facial morph targets and an `Idle` animation. The renderer now points to these same-origin local assets instead of remote GitHub raw URLs. Visual appearance/framing still needs user review on Android. Original asset provenance/license must be confirmed before redistribution.
+The Hatchable project contains five local GLB 2.0 files under `public/models/`: `kai-human.glb`, `ryan-human.glb`, `maya-human.glb`, `angel-human.glb` and `riya-human.glb`. All five returned HTTP 200 after the v68 deployment and passed GLB 2.0 header/length checks. Each has a skinned mesh, 34 facial morph targets and an `Idle` animation. The renderer now points to these same-origin local assets instead of remote GitHub raw URLs. Version 77 adds a cel-shaded `MeshToonMaterial` visual pass and per-character hair/clothing colour palettes; it does not create newly sculpted anime bodies. Visual appearance/framing still needs user review on Android. Original asset provenance/license must be confirmed before redistribution.
 
 ## Voice profiles
 NEXORA and each companion have separate pitch/rate profiles. The browser selects from voices installed on the device and uses gender-aware voice selection where possible. Actual voice names and quality depend on Android/Windows speech engines; if a device exposes only one suitable voice, pitch/rate can differ but the underlying voice may remain the same. Guaranteed unique neural voices require a bundled local TTS runtime and individually licensed voice models.
