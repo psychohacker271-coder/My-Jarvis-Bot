@@ -41,4 +41,14 @@ The phone cannot use the laptop's `127.0.0.1` address. For phone access, configu
 - If Windows Firewall asks, allow access only on private networks.
 - If the connection test fails, check the endpoint, token, and that the terminal is still open.
 
+Voice profile design:
+- NEXORA: Neerja (English/Hinglish), Swara (Hindi), balanced delivery.
+- KAI: Prabhat (English/Hinglish), Madhur (Hindi), brighter/faster delivery.
+- RYAN: Kunal (English/Hinglish), Madhur (Hindi), lower/slower delivery.
+- MAYA: Ananya (English/Hinglish), Swara (Hindi), gentle/slower delivery.
+- ANGEL: Kavya (English/Hinglish), Swara (Hindi), brighter/faster delivery.
+- RIYA: Aashi (English/Hinglish), Swara (Hindi), calm/slower delivery.
+
+The available Hindi voice pool here has two Hindi neural identities (Swara and Madhur), so Hindi profiles share those voices with different rate/pitch settings; they are not six separately cloned Hindi voices. Roman-script Hinglish is routed to the distinct Indian-English profiles.
+
 The server binds to localhost only, checks the access token, allows the NEXORA app origin, and streams replies in the format expected by the NEXORA frontend.
