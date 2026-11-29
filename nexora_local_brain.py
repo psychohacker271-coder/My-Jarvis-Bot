@@ -257,9 +257,9 @@ EDGE_VOICE_MAP = {
     "nexora": {"en": "en-IN-NeerjaNeural", "hi": "hi-IN-SwaraNeural", "rate": "+0%", "pitch": "+0Hz"},
     "kai":    {"en": "en-IN-PrabhatNeural", "hi": "hi-IN-MadhurNeural", "rate": "+6%", "pitch": "+2Hz"},
     "ryan":   {"en": "en-IN-KunalNeural", "hi": "hi-IN-MadhurNeural", "rate": "-7%", "pitch": "-3Hz"},
-    "maya":   {"en": "en-IN-AnanyaNeural", "hi": "hi-IN-SwaraNeural", "rate": "-4%", "pitch": "+1Hz"},
-    "angel":  {"en": "en-IN-KavyaNeural", "hi": "hi-IN-SwaraNeural", "rate": "+7%", "pitch": "+3Hz"},
-    "riya":   {"en": "en-IN-AashiNeural", "hi": "hi-IN-SwaraNeural", "rate": "-2%", "pitch": "-1Hz"},
+    "maya":   {"en": "en-IN-AnanyaNeural", "hi": "hi-IN-SwaraNeural", "rate": "+0%", "pitch": "+3Hz"},
+    "angel":  {"en": "en-IN-KavyaNeural", "hi": "hi-IN-SwaraNeural", "rate": "+4%", "pitch": "+4Hz"},
+    "riya":   {"en": "en-IN-AashiNeural", "hi": "hi-IN-SwaraNeural", "rate": "+0%", "pitch": "+2Hz"},
 }
 
 def _contains_devanagari(value: str) -> bool:
