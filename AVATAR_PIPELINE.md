@@ -6,7 +6,7 @@ Use five full-body 3D companions with role-themed models, natural idle animation
 ## Live baseline
 - Hatchable project: `proj_LfgsvYRQRBpg`
 - Live URL: https://nexora-ai-nv88.hatchable.site
-- Live version: **v70**
+- Live version at audit: **v78**
 - Renderer: `public/avatar3d.js`
 - Runtime: Three.js + GLTFLoader + three-vrm (VRM files remain supported).
 
@@ -48,6 +48,14 @@ All five files returned HTTP 200 after v69 deployment and passed GLB header/leng
 - Open-source avatar registry: https://github.com/ToxSam/open-source-avatars
 - VRM runtime: https://github.com/pixiv/three-vrm
 - The registry documents individual collection licenses; verify the exact model license before copying or redistributing external assets.
+
+## Companion personalization and memory sync (v79 draft)
+- The current app keeps per-companion learning profiles in `localStorage` under `nexora_personal_profile_v1`.
+- Profiles track explicitly stated preferences and communication style; this is personalization, not simulated human attachment or emotional dependency.
+- Draft change adds `companion_profiles` JSONB to `nexora_user_state` and syncs profiles alongside chats/memories for signed-in users.
+- Profile merge unions bounded preference arrays and preserves the most recently active profile fields.
+- Migration `0003_nexora_companion_profiles.sql`; API `api/sync.js`; frontend `public/app.js`.
+- Requires deployment and signed-in cross-device verification before calling sync complete.
 
 ## Next pass
 1. Visually verify all five models in the live Android browser.
