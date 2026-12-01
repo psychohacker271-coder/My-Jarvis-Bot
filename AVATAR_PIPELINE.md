@@ -6,7 +6,7 @@ Use five full-body 3D companions with role-themed models, natural idle animation
 ## Live baseline
 - Hatchable project: `proj_LfgsvYRQRBpg`
 - Live URL: https://nexora-ai-nv88.hatchable.site
-- Live version: **v80**
+- Live version: **v81**
 - Renderer: `public/avatar3d.js`
 - Runtime: Three.js + GLTFLoader + three-vrm (VRM files remain supported).
 
@@ -49,12 +49,13 @@ All five files returned HTTP 200 after v69 deployment and passed GLB header/leng
 - VRM runtime: https://github.com/pixiv/three-vrm
 - The registry documents individual collection licenses; verify the exact model license before copying or redistributing external assets.
 
-## Companion personalization and memory sync (v80 live)
+## Companion personalization and memory sync (v81 live)
 - The current app keeps per-companion learning profiles in `localStorage` under `nexora_personal_profile_v1`.
-- Profiles track explicitly stated preferences and communication style; this is personalization, not simulated human attachment or emotional dependency.
+- Profiles track explicitly stated preferences and communication style; raw example-message snippets are not retained by the current learning routine. This is personalization, not simulated human attachment or emotional dependency.
 - Live change adds `companion_profiles` JSONB to `nexora_user_state` and syncs profiles alongside chats/memories for signed-in users.
 - Profile merge unions bounded preference arrays and preserves the most recently active profile fields.
 - Migration `0003_nexora_companion_profiles.sql`; API `api/sync.js`; frontend `public/app.js`.
+- Gradual familiarity labels: new, familiar, well-known, long-term, based on conversation turns; this is a heuristic, not a measure of real feelings.
 - Deployment completed. The signed-in sync API GET was verified to return the new companion_profiles field; an end-to-end phone/laptop sign-in test is still pending.
 
 ## Next pass
