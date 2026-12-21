@@ -12,7 +12,7 @@ import operator
 from typing import Any
 
 import httpx
-from maya_media import inspect_video, render_vertical_short
+from maya_media import inspect_video, render_vertical_short, render_cinematic_short
 
 AGENTS: dict[str, dict[str, str]] = {
     "nexora": {"name": "NEXORA", "role": "Central AI controller and coordinator", "focus": "understanding user intent, routing commands to the right specialist, planning, coordinating agents, and checking whether actions actually succeeded"},
@@ -98,6 +98,18 @@ def tool_schemas(agent_id: str) -> list[dict[str, Any]]:
                 "parameters": {"type": "object", "properties": {"input_path": {"type": "string"}}, "required": ["input_path"]},
             }},
             {"type": "function", "function": {
+                "name": "render_cinematic_short",
+                "description": "Create a new cinematic vertical 1080x1920 30fps MP4 with mild color/sharpness grading and optional supplied background music and voiceover files. Preserves source and refuses overwrite.",
+                "parameters": {"type": "object", "properties": {
+                    "input_path": {"type": "string"},
+                    "output_path": {"type": "string"},
+                    "music_path": {"type": "string"},
+                    "voiceover_path": {"type": "string"},
+                    "music_volume": {"type": "number", "minimum": 0, "maximum": 2},
+                    "voiceover_volume": {"type": "number", "minimum": 0, "maximum": 2}
+                }, "required": ["input_path", "output_path"]}
+            }},
+            {"type": "function", "function": {
                 "name": "render_vertical_short",
                 "description": "Create a new 1080x1920 30fps MP4 from a local source video. Keeps the original unchanged and refuses to overwrite existing files.",
                 "parameters": {"type": "object", "properties": {"input_path": {"type": "string"}, "output_path": {"type": "string"}}, "required": ["input_path", "output_path"]},
@@ -150,6 +162,15 @@ async def execute_tool(
     if name == "render_vertical_short" and agent_id == "maya":
         return json.dumps(render_vertical_short(
             str(arguments.get("input_path", "")), str(arguments.get("output_path", ""))
+        ), ensure_ascii=False)
+    if name == "render_cinematic_short" and agent_id == "maya":
+        return json.dumps(render_cinematic_short(
+            str(arguments.get("input_path", "")),
+            str(arguments.get("output_path", "")),
+            music_path=str(arguments["music_path"]) if arguments.get("music_path") else None,
+            voiceover_path=str(arguments["voiceover_path"]) if arguments.get("voiceover_path") else None,
+            music_volume=float(arguments.get("music_volume", 0.18)),
+            voiceover_volume=float(arguments.get("voiceover_volume", 1.0)),
         ), ensure_ascii=False)
     if name == "consult_agent" and agent_id == "nexora":
         specialist = str(arguments.get("agent_id", "")).lower()
