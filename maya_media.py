@@ -225,8 +225,9 @@ def discover_media_files(
     """Find media files in selected user folders without scanning the whole computer.
 
     By default, searches common folders inside the current user's home directory.
-    Explicit roots must also resolve inside that home directory. Hidden/system folders
-    and symlinked directories are skipped. This is discovery only; it opens no files.
+    Explicitly named roots may be elsewhere (for example, a user-selected data drive),
+    but a drive/filesystem root itself is never accepted. Hidden/system folders and
+    symlinked directories are skipped. This is discovery only; it opens no file contents.
     """
     import os
     import time
@@ -241,11 +242,11 @@ def discover_media_files(
         if not isinstance(raw, str) or not raw.strip():
             continue
         candidate = Path(raw).expanduser().resolve()
-        try:
-            candidate.relative_to(home)
-        except ValueError as exc:
-            raise PermissionError("Search folders must be inside your user profile. Add external drives through a separately approved adapter.") from exc
-        if candidate.is_dir() and candidate not in safe_roots:
+        if candidate == Path(candidate.anchor):
+            raise PermissionError("A whole drive or filesystem root cannot be scanned. Name a specific folder.")
+        if not candidate.is_dir():
+            continue
+        if candidate not in safe_roots:
             safe_roots.append(candidate)
 
     if not isinstance(query, str) or len(query) > 160:
