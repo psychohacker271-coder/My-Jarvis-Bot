@@ -15,7 +15,7 @@ Each agent gets a role-specific system prompt. They share the same locally insta
 
 ## Current local tools
 
-- MAYA-only local video tools: inspect source video metadata, create a basic vertical MP4, or render a cinematic vertical copy with restrained colour/sharpness grading and optional user-supplied music/voiceover mixing. The original is preserved, existing output files are not overwritten, and the rendered file is checked with ffprobe.
+- MAYA-only local media tools: discover video/audio files by name in bounded user folders, inspect source video metadata, create a basic vertical MP4, or render a cinematic vertical copy with restrained colour/sharpness grading and optional user-supplied music/voiceover mixing. The original is preserved, existing output files are not overwritten, and the rendered file is checked with ffprobe.
 
 - Safe arithmetic calculator (AST allowlist; no eval or shell execution).
 - Local computer date/time.
