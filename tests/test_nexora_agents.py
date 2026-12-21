@@ -25,6 +25,13 @@ class AgentRuntimeTests(unittest.TestCase):
             {item["function"]["name"] for item in tool_schemas("ryan")},
         )
 
+    def test_maya_has_local_video_tools_only(self):
+        maya_names = {item["function"]["name"] for item in tool_schemas("maya")}
+        kai_names = {item["function"]["name"] for item in tool_schemas("kai")}
+        self.assertIn("inspect_video", maya_names)
+        self.assertIn("render_vertical_short", maya_names)
+        self.assertNotIn("render_vertical_short", kai_names)
+
     def test_safe_calculator(self):
         self.assertEqual(_calculator("(12 + 8) * 3"), "60")
         self.assertEqual(_calculator("2 ** 5"), "32")
