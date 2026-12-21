@@ -41,5 +41,42 @@ class AgentRuntimeTests(unittest.TestCase):
             _calculator("__import__('os').system('echo unsafe')")
 
 
+class MayaMediaTests(unittest.TestCase):
+    def test_maya_media_tools_are_not_exposed_to_other_agents(self):
+        from nexora_agents import tool_schemas
+        ryan = {item["function"]["name"] for item in tool_schemas("ryan")}
+        kai = {item["function"]["name"] for item in tool_schemas("kai")}
+        self.assertNotIn("inspect_video", ryan)
+        self.assertNotIn("render_vertical_short", kai)
+
+    def test_inspect_video_rejects_missing_file_before_calling_ffprobe(self):
+        from maya_media import inspect_video
+        with self.assertRaises(FileNotFoundError):
+            inspect_video("/definitely/not/a/real/nexora-video.mp4")
+
+    def test_render_refuses_to_overwrite_existing_output(self):
+        import tempfile
+        from pathlib import Path
+        from maya_media import render_vertical_short
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.mp4"
+            target = Path(folder) / "already-there.mp4"
+            source.write_bytes(b"source")
+            target.write_bytes(b"keep-me")
+            with self.assertRaises(FileExistsError):
+                render_vertical_short(str(source), str(target))
+            self.assertEqual(target.read_bytes(), b"keep-me")
+
+    def test_render_refuses_same_input_and_output_path(self):
+        import tempfile
+        from pathlib import Path
+        from maya_media import render_vertical_short
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source.mp4"
+            source.write_bytes(b"source")
+            with self.assertRaises(ValueError):
+                render_vertical_short(str(source), str(source))
+
+
 if __name__ == "__main__":
     unittest.main()
