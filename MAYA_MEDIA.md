@@ -21,7 +21,7 @@ ffprobe -version
 
 MAYA receives the following local tools:
 
-- `discover_media_files(query, roots, max_results)`: find media by filename in common user folders (Downloads, Desktop, Videos, Documents and OneDrive), or explicitly named folders inside the user's home directory. It skips hidden/system folders, limits the scan and reads filenames/metadata only; it does not open chats or media contents.
+- `discover_media_files(query, roots, max_results)`: find media by filename in common user folders (Downloads, Desktop, Videos, Documents and OneDrive), or explicitly named folders elsewhere, including a user-selected data drive. It skips hidden/system folders, limits the scan and reads filenames/metadata only; it does not open chats or media contents.
 - `inspect_video(input_path)`: read duration, file size, streams, codecs and dimensions.
 - `render_vertical_short(input_path, output_path)`: create a new H.264/AAC MP4 with 1080x1920 dimensions and 30fps.
 
@@ -70,4 +70,4 @@ The music and voiceover are not generated or downloaded by this function; they m
 
 ## File discovery boundaries
 
-MAYA's first file-discovery adapter searches common folders under the Windows user profile. It can also search a folder explicitly named by the user, provided that folder is inside the same user profile. It does not scan every drive, hidden folders, system directories, browser profiles or private chats. External drives and app-specific private storage need a separate adapter and explicit user selection/authorization. A WhatsApp video can be imported once it is saved to an accessible folder or transferred through an approved connector.
+MAYA's first file-discovery adapter searches common folders under the Windows user profile. It can also search a specific folder explicitly named by the user, including a folder on another data drive; it will not scan an entire drive or filesystem root. It does not scan every drive, hidden folders, system directories, browser profiles or private chats. External drives and app-specific private storage need a separate adapter and explicit user selection/authorization. A WhatsApp video can be imported once it is saved to an accessible folder or transferred through an approved connector.
