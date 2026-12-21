@@ -1,5 +1,7 @@
 # NEXORA desktop automation vision
 
+Cross-device portability, lightweight Android clients, PC-hosted inference, portable data and secure automatic updates are specified in [NEXORA_PORTABLE_ARCHITECTURE.md](NEXORA_PORTABLE_ARCHITECTURE.md). The desktop application must share versioned Core APIs with Android and other clients rather than becoming a separate incompatible codebase.
+
 This document records the target behavior for the Windows/laptop NEXORA application. It is a product and architecture specification, not a claim that every capability is already implemented.
 
 ## 1. Visual identity: original NEXORA characters, reference-inspired presentation
