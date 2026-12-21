@@ -86,3 +86,125 @@ def render_vertical_short(input_path: str, output_path: str) -> dict[str, Any]:
         "fps": 30,
         "video_codec": video_streams[0].get("codec_name"),
     }
+
+
+def render_cinematic_short(
+    input_path: str,
+    output_path: str,
+    *,
+    music_path: str | None = None,
+    voiceover_path: str | None = None,
+    music_volume: float = 0.18,
+    voiceover_volume: float = 1.0,
+) -> dict[str, Any]:
+    """Render a vertical cinematic copy with optional background music/voiceover.
+
+    Audio files are supplied explicitly by the caller. The source is preserved, output
+    is never overwritten, and the result is verified with ffprobe.
+    """
+    import math
+
+    source = Path(input_path).expanduser().resolve()
+    target = Path(output_path).expanduser().resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"Input video does not exist: {source}")
+    if source == target:
+        raise ValueError("Output path must be different from the input path.")
+    if target.suffix.lower() != ".mp4":
+        raise ValueError("Output filename must end in .mp4.")
+    if not target.parent.is_dir():
+        raise FileNotFoundError(f"Output folder does not exist: {target.parent}")
+    if target.exists():
+        raise FileExistsError(f"Output already exists; choose a new filename: {target}")
+    for label, volume in (("music_volume", music_volume), ("voiceover_volume", voiceover_volume)):
+        if not isinstance(volume, (int, float)) or not math.isfinite(volume) or not 0 <= volume <= 2:
+            raise ValueError(f"{label} must be between 0 and 2.")
+
+    source_info = inspect_video(str(source))
+    duration = source_info["duration_seconds"]
+    if duration <= 0:
+        raise ValueError("Input video has no valid duration.")
+    streams = source_info.get("streams", [])
+    if not any(s.get("codec_type") == "video" for s in streams):
+        raise ValueError("Input file has no video stream.")
+    source_has_audio = any(s.get("codec_type") == "audio" for s in streams)
+
+    optional_audio: list[tuple[str, Path, float]] = []
+    if music_path:
+        music = Path(music_path).expanduser().resolve()
+        if not music.is_file():
+            raise FileNotFoundError(f"Music file does not exist: {music}")
+        optional_audio.append(("music", music, float(music_volume)))
+    if voiceover_path:
+        voice = Path(voiceover_path).expanduser().resolve()
+        if not voice.is_file():
+            raise FileNotFoundError(f"Voiceover file does not exist: {voice}")
+        optional_audio.append(("voiceover", voice, float(voiceover_volume)))
+
+    ffmpeg = _binary("ffmpeg")
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-n", "-i", str(source)]
+    input_indices: list[tuple[str, int, float]] = []
+    for label, audio_path, volume in optional_audio:
+        if label == "music":
+            command.extend(["-stream_loop", "-1"])
+        command.extend(["-i", str(audio_path)])
+        input_indices.append((label, len(input_indices) + 1, volume))
+
+    video_filter = (
+        "scale=1080:1920:force_original_aspect_ratio=increase,"
+        "crop=1080:1920,setsar=1,fps=30,"
+        "eq=contrast=1.06:saturation=1.12:brightness=0.01,"
+        "unsharp=5:5:0.45:3:3:0.0"
+    )
+    command.extend(["-map", "0:v:0", "-vf", video_filter])
+    audio_labels: list[str] = []
+    filter_parts: list[str] = []
+    if source_has_audio:
+        filter_parts.append("[0:a:0]volume=1.0[src]")
+        audio_labels.append("[src]")
+    for label, index, volume in input_indices:
+        tag = "music" if label == "music" else "voice"
+        filter_parts.append(f"[{index}:a:0]volume={volume:.3f}[{tag}]")
+        audio_labels.append(f"[{tag}]")
+
+    if audio_labels:
+        if len(audio_labels) == 1:
+            filter_parts.append(f"{audio_labels[0]}anull[aout]")
+        else:
+            joined = "".join(audio_labels)
+            filter_parts.append(
+                f"{joined}amix=inputs={len(audio_labels)}:duration=longest:"
+                "dropout_transition=2:normalize=0[aout]"
+            )
+        command.extend(["-filter_complex", ";".join(filter_parts), "-map", "[aout]", "-c:a", "aac", "-b:a", "192k"])
+    else:
+        command.append("-an")
+
+    command.extend([
+        "-t", f"{duration:.3f}", "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target),
+    ])
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=2400)
+    if completed.returncode != 0:
+        target.unlink(missing_ok=True)
+        raise RuntimeError("Cinematic render failed: " + (completed.stderr or "unknown error")[-1500:])
+    if not target.is_file() or target.stat().st_size <= 0:
+        target.unlink(missing_ok=True)
+        raise RuntimeError("FFmpeg finished without creating a valid output file.")
+
+    verified = inspect_video(str(target))
+    video_streams = [s for s in verified["streams"] if s.get("codec_type") == "video"]
+    if not video_streams or video_streams[0].get("width") != 1080 or video_streams[0].get("height") != 1920:
+        target.unlink(missing_ok=True)
+        raise RuntimeError("Cinematic output failed the 1080x1920 verification check.")
+    return {
+        "success": True,
+        "output": str(target),
+        "duration_seconds": verified["duration_seconds"],
+        "size_bytes": verified["size_bytes"],
+        "resolution": "1080x1920",
+        "fps": 30,
+        "video_codec": video_streams[0].get("codec_name"),
+        "music_added": bool(music_path),
+        "voiceover_added": bool(voiceover_path),
+    }
