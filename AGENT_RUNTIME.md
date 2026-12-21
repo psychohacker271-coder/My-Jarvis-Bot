@@ -13,6 +13,10 @@ NEXORA uses a small local Python agent runtime rather than a hosted orchestratio
 
 Each agent gets a role-specific system prompt. They share the same locally installed Ollama model; they are separate role-configured agents, not six separately trained models.
 
+## Visual identity boundary
+
+JARVIS, ULTRON and VENOM are visual references only, never NEXORA agents or characters. The six original profiles above retain their own identity and role. The desktop UI should give NEXORA a premium blue/cyan circular HUD inspired by the reference's JARVIS-style command interface, while KAI, RYAN, MAYA, ANGEL and RIYA each receive a distinct original interface, signature entry/exit animation, visual motifs and voice profile. The reference guides cinematic quality and motion language; it is not a request to import or recreate those characters.
+
 ## Current local tools
 
 - MAYA-only local media tools: discover video/audio files by name in bounded user folders, inspect source video metadata, create a basic vertical MP4, or render a cinematic vertical copy with restrained colour/sharpness grading and optional user-supplied music/voiceover mixing. The original is preserved, existing output files are not overwritten, and the rendered file is checked with ffprobe.
