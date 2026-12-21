@@ -208,3 +208,101 @@ def render_cinematic_short(
         "music_added": bool(music_path),
         "voiceover_added": bool(voiceover_path),
     }
+
+
+MEDIA_EXTENSIONS = {
+    ".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v", ".3gp",
+    ".mp3", ".m4a", ".aac", ".wav", ".flac", ".ogg",
+}
+
+
+def discover_media_files(
+    query: str = "",
+    roots: list[str] | None = None,
+    max_results: int = 30,
+    max_scan: int = 5000,
+) -> dict[str, Any]:
+    """Find media files in selected user folders without scanning the whole computer.
+
+    By default, searches common folders inside the current user's home directory.
+    Explicit roots must also resolve inside that home directory. Hidden/system folders
+    and symlinked directories are skipped. This is discovery only; it opens no files.
+    """
+    import os
+    import time
+
+    home = Path.home().resolve()
+    default_names = ("Downloads", "Desktop", "Videos", "Documents", "OneDrive")
+    requested_roots = roots if roots else [str(home / name) for name in default_names]
+    if not isinstance(requested_roots, list) or len(requested_roots) > 12:
+        raise ValueError("Provide at most 12 search folders.")
+    safe_roots: list[Path] = []
+    for raw in requested_roots:
+        if not isinstance(raw, str) or not raw.strip():
+            continue
+        candidate = Path(raw).expanduser().resolve()
+        try:
+            candidate.relative_to(home)
+        except ValueError as exc:
+            raise PermissionError("Search folders must be inside your user profile. Add external drives through a separately approved adapter.") from exc
+        if candidate.is_dir() and candidate not in safe_roots:
+            safe_roots.append(candidate)
+
+    if not isinstance(query, str) or len(query) > 160:
+        raise ValueError("Search text must be 160 characters or fewer.")
+    if not isinstance(max_results, int) or not 1 <= max_results <= 100:
+        raise ValueError("max_results must be between 1 and 100.")
+    if not isinstance(max_scan, int) or not 1 <= max_scan <= 20000:
+        raise ValueError("max_scan must be between 1 and 20000.")
+
+    terms = [part.casefold() for part in query.split() if part.strip()]
+    matches: list[dict[str, Any]] = []
+    scanned = 0
+    skipped_errors = 0
+    for root in safe_roots:
+        for current, dirs, files in os.walk(root, followlinks=False):
+            dirs[:] = [name for name in dirs if not name.startswith(".") and name.casefold() not in {
+                "$recycle.bin", "system volume information", "windows", "program files",
+                "appdata", "node_modules", ".git", "__pycache__",
+            }]
+            for filename in files:
+                scanned += 1
+                if scanned > max_scan:
+                    break
+                path = Path(current) / filename
+                if path.suffix.casefold() not in MEDIA_EXTENSIONS or filename.startswith("."):
+                    continue
+                stem = path.stem.casefold()
+                if terms and not all(term in stem for term in terms):
+                    continue
+                try:
+                    stat = path.stat()
+                    if not path.is_file():
+                        continue
+                    matches.append({
+                        "path": str(path.resolve()),
+                        "name": filename,
+                        "extension": path.suffix.lower(),
+                        "size_bytes": stat.st_size,
+                        "modified_time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stat.st_mtime)),
+                        "modified_timestamp": stat.st_mtime,
+                    })
+                except OSError:
+                    skipped_errors += 1
+            if scanned > max_scan:
+                break
+        if scanned > max_scan:
+            break
+
+    matches.sort(key=lambda item: item["modified_timestamp"], reverse=True)
+    for item in matches:
+        item.pop("modified_timestamp", None)
+    return {
+        "files": matches[:max_results],
+        "count": min(len(matches), max_results),
+        "scanned_files": min(scanned, max_scan),
+        "scan_limit_reached": scanned > max_scan,
+        "skipped_errors": skipped_errors,
+        "searched_roots": [str(root) for root in safe_roots],
+        "note": "Only media filenames and metadata were inspected; file contents and private chats were not opened.",
+    }
