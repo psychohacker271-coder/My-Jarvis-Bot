@@ -27,6 +27,8 @@ from nexora_agents import AGENTS, AGENT_GUIDANCE, tool_schemas, execute_tool
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:0.8b")
 PORT = int(os.getenv("NEXORA_BRAIN_PORT", "8765"))
+# Ollama still has a hardware/model context ceiling. Keep it configurable.
+OLLAMA_NUM_CTX = int(os.getenv("NEXORA_NUM_CTX", "8192"))
 ALLOWED_ORIGINS = [
     value.strip()
     for value in os.getenv(
@@ -121,16 +123,18 @@ async def chat(request: Request, x_annu_token: str | None = Header(default=None)
         )
 
     messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+    # Preserve every history item supplied by the client. No fixed message-count
+    # or per-message character cap is imposed by this bridge.
     history = body.get("history") or []
     if isinstance(history, list):
-        for item in history[-10:]:
+        for item in history:
             if not isinstance(item, dict):
                 continue
             role = "user" if item.get("who") == "user" else "assistant"
             content = str(item.get("text", "")).strip()
             if content:
-                messages.append({"role": role, "content": content[:6000]})
-    messages.append({"role": "user", "content": prompt[:6000]})
+                messages.append({"role": role, "content": content})
+    messages.append({"role": "user", "content": prompt})
 
     async def stream():
         try:
@@ -148,7 +152,7 @@ async def chat(request: Request, x_annu_token: str | None = Header(default=None)
                         "model": OLLAMA_MODEL,
                         "messages": messages,
                         "stream": False,
-                        "options": {"temperature": 0.55},
+                        "options": {"temperature": 0.55, "num_ctx": OLLAMA_NUM_CTX},
                     }
                     if tools_supported and available_tools:
                         payload["tools"] = available_tools
@@ -215,7 +219,7 @@ async def chat(request: Request, x_annu_token: str | None = Header(default=None)
                     async with client.stream(
                         "POST", f"{OLLAMA_URL}/api/chat",
                         json={"model": OLLAMA_MODEL, "messages": messages, "stream": True,
-                              "options": {"temperature": 0.7}},
+                              "options": {"temperature": 0.7, "num_ctx": OLLAMA_NUM_CTX}},
                     ) as response:
                         if response.status_code >= 400:
                             detail = (await response.aread()).decode("utf-8", "replace")
@@ -314,6 +318,7 @@ if __name__ == "__main__":
     print(f"Local URL: http://127.0.0.1:{PORT}")
     print(f"Ollama:    {OLLAMA_URL}")
     print(f"Model:     {OLLAMA_MODEL}")
+    print(f"Context:   {OLLAMA_NUM_CTX} tokens (adjust with NEXORA_NUM_CTX)")
     print(f"Access token (paste into NEXORA Settings; keep private):\n{ACCESS_TOKEN}\n")
     print("Keep this terminal open while using the local brain.\n")
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="info")
