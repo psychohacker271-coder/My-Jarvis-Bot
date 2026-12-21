@@ -10,12 +10,13 @@ https://nexora-ai-nv88.hatchable.site
 - Hatchable is the deployment source of truth. This GitHub branch is project documentation and local helper code, not the live app source or an APK.
 
 ## Companion characters
-- **KAI** — warm, friendly male best-friend style; gamer-themed full-body model.
-- **RYAN** — analytical male tech friend; cyberpunk/hacker-themed full-body model.
-- **MAYA** — same-age study-mentor friend; patient, cheerful, clear explanations.
-- **ANGEL** — same-age classmate friend; playful, kind and curious.
-- **RIYA** — extra-caring AI companion friend; gentle, thoughtful and supportive.
-- **NEXORA** — central controller that routes voice commands to the requested companion.
+
+- **NEXORA** — central controller that understands commands, routes work to the correct specialist and coordinates results.
+- **KAI** — male best friend focused on gaming, Free Fire and everyday conversation.
+- **RYAN** — male technology/coding expert for programming, debugging and troubleshooting.
+- **MAYA** — female best friend and automation assistant for permitted phone/laptop, browser, file, video-editing and YouTube workflows.
+- **ANGEL** — playful female companion for friendly conversation and creative brainstorming.
+- **RIYA** — study partner and patient mentor for Hinglish teaching, revision, quizzes and exam preparation.
 
 All characters are AI companions, not real people. Character conversations should remain age-appropriate, respectful and non-possessive.
 
@@ -26,7 +27,7 @@ The Hatchable project contains five local GLB 2.0 files under `public/models/`: 
 NEXORA and each companion have separate pitch/rate profiles. The browser selects from voices installed on the device and uses gender-aware voice selection where possible. Actual voice names and quality depend on Android/Windows speech engines; if a device exposes only one suitable voice, pitch/rate can differ but the underlying voice may remain the same. Guaranteed unique neural voices require a bundled local TTS runtime and individually licensed voice models.
 
 ## Free local AI brain
-This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `requirements-local-brain.txt`, `START_NEXORA_BRAIN.bat`, `AGENT_RUNTIME.md` and `LOCAL_BRAIN_SETUP.md`. The FastAPI bridge streams replies from a local Ollama model in the NDJSON format expected by the NEXORA frontend. A lightweight local multi-agent runtime gives all six profiles role-specific instructions and tool permissions; NEXORA can consult KAI, RYAN, MAYA, ANGEL or RIYA, and agents can use safe local calculator/time/agent-list tools. No separate paid agent service or per-message API is involved. It also offers optional per-character Microsoft Edge neural TTS voices through the same token-protected laptop bridge. Neural TTS is OFF by default because spoken reply text is sent to an online speech service; the user must enable it in NEXORA Settings. No paid AI API key is required. The laptop must run Ollama and the bridge; Android access additionally needs a trusted HTTPS tunnel. The Windows launcher checks/starts Ollama, installs dependencies and starts the local server. The brain is not connected until the user starts it and NEXORA's connection test succeeds.
+This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `requirements-local-brain.txt`, `START_NEXORA_BRAIN.bat`, `AGENT_RUNTIME.md` and `LOCAL_BRAIN_SETUP.md`. The FastAPI bridge streams replies from a local Ollama model in the NDJSON format expected by the NEXORA frontend. A lightweight local multi-agent runtime gives all six profiles corrected role-specific instructions and tool permissions. NEXORA can consult KAI, RYAN, MAYA, ANGEL or RIYA, and agents can use safe local calculator/time/agent-list tools. No separate paid agent service or per-message API is involved. It also offers optional per-character Microsoft Edge neural TTS voices through the same token-protected laptop bridge. Neural TTS is OFF by default because spoken reply text is sent to an online speech service; the user must enable it in NEXORA Settings. No paid AI API key is required. The laptop must run Ollama and the bridge; Android access additionally needs a trusted HTTPS tunnel. The Windows launcher checks/starts Ollama, installs dependencies and starts the local server. The brain is not connected until the user starts it and NEXORA's connection test succeeds.
 
 ## Current foundations
 - Five selectable companion profiles and local full-body GLB models.
