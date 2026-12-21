@@ -12,6 +12,7 @@ import operator
 from typing import Any
 
 import httpx
+from maya_media import inspect_video, render_vertical_short
 
 AGENTS: dict[str, dict[str, str]] = {
     "nexora": {"name": "NEXORA", "role": "Central AI controller and coordinator", "focus": "understanding user intent, routing commands to the right specialist, planning, coordinating agents, and checking whether actions actually succeeded"},
@@ -89,6 +90,19 @@ def tool_schemas(agent_id: str) -> list[dict[str, Any]]:
             "description": "Check which local Ollama models are installed on the NEXORA computer.",
             "parameters": {"type": "object", "properties": {}, "required": []},
         }})
+    if agent_id == "maya":
+        tools.extend([
+            {"type": "function", "function": {
+                "name": "inspect_video",
+                "description": "Read metadata from a local video file. This does not modify the file.",
+                "parameters": {"type": "object", "properties": {"input_path": {"type": "string"}}, "required": ["input_path"]},
+            }},
+            {"type": "function", "function": {
+                "name": "render_vertical_short",
+                "description": "Create a new 1080x1920 30fps MP4 from a local source video. Keeps the original unchanged and refuses to overwrite existing files.",
+                "parameters": {"type": "object", "properties": {"input_path": {"type": "string"}, "output_path": {"type": "string"}}, "required": ["input_path", "output_path"]},
+            }},
+        ])
     if agent_id == "nexora":
         tools.append({"type": "function", "function": {
             "name": "consult_agent",
@@ -131,6 +145,12 @@ async def execute_tool(
         response.raise_for_status()
         models = [m.get("name", "") for m in response.json().get("models", [])]
         return json.dumps({"configured_model": model, "configured_model_installed": model in models, "installed_models": models}, ensure_ascii=False)
+    if name == "inspect_video" and agent_id == "maya":
+        return json.dumps(inspect_video(str(arguments.get("input_path", ""))), ensure_ascii=False)
+    if name == "render_vertical_short" and agent_id == "maya":
+        return json.dumps(render_vertical_short(
+            str(arguments.get("input_path", "")), str(arguments.get("output_path", ""))
+        ), ensure_ascii=False)
     if name == "consult_agent" and agent_id == "nexora":
         specialist = str(arguments.get("agent_id", "")).lower()
         task = str(arguments.get("task", "")).strip()
