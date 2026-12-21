@@ -28,6 +28,7 @@ class AgentRuntimeTests(unittest.TestCase):
     def test_maya_has_local_video_tools_only(self):
         maya_names = {item["function"]["name"] for item in tool_schemas("maya")}
         kai_names = {item["function"]["name"] for item in tool_schemas("kai")}
+        self.assertIn("discover_media_files", maya_names)
         self.assertIn("inspect_video", maya_names)
         self.assertIn("render_vertical_short", maya_names)
         self.assertNotIn("render_vertical_short", kai_names)
@@ -98,6 +99,36 @@ class MayaMediaTests(unittest.TestCase):
                 "/definitely/not/a/real/nexora-video.mp4",
                 "/tmp/nexora-output.mp4",
             )
+
+
+    def test_media_discovery_finds_only_matching_user_media(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from maya_media import discover_media_files
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            downloads = home / "Downloads"
+            downloads.mkdir()
+            (downloads / "FreeFire_match.mp4").write_bytes(b"video")
+            (downloads / "notes.txt").write_text("not media")
+            hidden = downloads / ".private"
+            hidden.mkdir()
+            (hidden / "secret.mp4").write_bytes(b"hidden")
+            with patch("maya_media.Path.home", return_value=home):
+                result = discover_media_files("FreeFire", [str(downloads)])
+            self.assertEqual(result["count"], 1)
+            self.assertEqual(result["files"][0]["name"], "FreeFire_match.mp4")
+
+    def test_media_discovery_rejects_folder_outside_user_profile(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from maya_media import discover_media_files
+        with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as outside:
+            with patch("maya_media.Path.home", return_value=Path(home)):
+                with self.assertRaises(PermissionError):
+                    discover_media_files(roots=[outside])
 
 
 if __name__ == "__main__":
