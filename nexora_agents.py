@@ -148,7 +148,7 @@ async def _model_reply(client: httpx.AsyncClient, ollama_url: str, model: str, s
         ], "options": {"temperature": 0.55}},
     )
     response.raise_for_status()
-    return str((response.json().get("message") or {}).get("content", "")).strip()[:5000]
+    return str((response.json().get("message") or {}).get("content", "")).strip()
 
 async def execute_tool(
     name: str, arguments: dict[str, Any], *, agent_id: str,
@@ -202,7 +202,7 @@ async def execute_tool(
             f"You are {profile['name']}, a specialist AI agent in NEXORA. "
             f"Your role: {profile['role']}. Your focus: {profile['focus']}. "
             f"{AGENT_GUIDANCE[specialist]} "
-            "Give a concise, useful specialist contribution to the central coordinator. "
+            "Give a complete, thoughtful and useful contribution at the depth the task needs. "
             "You are an AI, not a human. Never claim external actions were completed."
         )
         answer = await _model_reply(client, ollama_url, model, system, task)
