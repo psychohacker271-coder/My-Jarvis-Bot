@@ -1,6 +1,6 @@
 # NEXORA Local Brain setup (Windows)
 
-This helper connects NEXORA to a local Ollama model without a paid AI API key and can optionally provide distinct online neural voices per character.
+This helper connects NEXORA to a local Ollama model without a paid AI API key and can optionally provide online neural voices per character.
 
 ## 1. Requirements
 - Windows laptop with Ollama installed and running.
@@ -28,9 +28,17 @@ In NEXORA → Settings:
 - Required laptop access token: paste the token printed in PowerShell.
 - Tap **Test connection**.
 
-Keep both Ollama and the Local Brain terminal running while chatting. NEXORA uses free Microsoft Edge neural voices through the `edge-tts` Python package. No ElevenLabs account, API key, paid subscription, or API credit is needed. The server selects a character-specific Indian voice and adjusts its speaking rate and pitch. Hindi text uses Hindi voices; English and roman-script Hinglish use Indian-English voices. An internet connection is required for Edge TTS. This is free to use, but it is an online third-party service and its availability can change.
-## 5. What the agents can do
-The local runtime exposes NEXORA, KAI, RYAN, MAYA, ANGEL and RIYA as separate role-configured agents. NEXORA can consult up to two specialists in one turn. Safe local tools include arithmetic, local date/time, agent roster and installed Ollama model status. Tool use depends on the selected Ollama model supporting tool calling; if it does not, normal local chat still works.
+Keep both Ollama and the Local Brain terminal running while chatting. Edge TTS requires an internet connection and is an optional online third-party service; it is not fully offline.
+
+## 5. Corrected agent responsibilities
+- **NEXORA:** central controller, intent routing, specialist coordination and action verification.
+- **KAI:** male best friend for gaming, Free Fire and everyday conversation.
+- **RYAN:** male coding and technical expert.
+- **MAYA:** female best friend and automation assistant for permitted device/browser/file tasks, video-editing workflows and YouTube operations.
+- **ANGEL:** playful female companion and creative brainstorming friend.
+- **RIYA:** study partner and patient Hinglish learning mentor for lessons, revision, quizzes and exam preparation.
+
+The role prompts describe intended responsibilities. They do not grant device access by themselves. The current runtime's safe local tools are arithmetic, local date/time, agent roster and installed Ollama model status. NEXORA can consult up to two specialists in one turn. Tool use depends on the selected Ollama model supporting tool calling; if it does not, normal local chat still works.
 
 ## 6. Android phone
 The phone cannot use the laptop's `127.0.0.1` address. For phone access, configure a trusted HTTPS tunnel to the laptop's local port 8765, then paste that HTTPS address and the same token into NEXORA Settings. Do not expose port 8765 directly to the public internet.
