@@ -78,5 +78,27 @@ class MayaMediaTests(unittest.TestCase):
                 render_vertical_short(str(source), str(source))
 
 
+    def test_maya_has_cinematic_audio_mixing_tool(self):
+        maya_names = {item["function"]["name"] for item in tool_schemas("maya")}
+        angel_names = {item["function"]["name"] for item in tool_schemas("angel")}
+        self.assertIn("render_cinematic_short", maya_names)
+        self.assertNotIn("render_cinematic_short", angel_names)
+
+    def test_cinematic_renderer_rejects_invalid_volume(self):
+        from maya_media import render_cinematic_short
+        with self.assertRaises(ValueError):
+            render_cinematic_short(
+                "/missing/source.mp4", "/missing/output.mp4", music_volume=3
+            )
+
+    def test_cinematic_renderer_rejects_missing_source(self):
+        from maya_media import render_cinematic_short
+        with self.assertRaises(FileNotFoundError):
+            render_cinematic_short(
+                "/definitely/not/a/real/nexora-video.mp4",
+                "/tmp/nexora-output.mp4",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
