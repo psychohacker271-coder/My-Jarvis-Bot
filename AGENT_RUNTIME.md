@@ -11,7 +11,7 @@ NEXORA uses a small local Python agent runtime rather than a hosted orchestratio
 - **ANGEL** — playful female companion for friendly conversation, hobbies and creative brainstorming.
 - **RIYA** — study partner and patient learning mentor for Hinglish explanations, step-by-step teaching, revision, quizzes and exam preparation.
 
-Each agent gets a role-specific system prompt. They share the same locally installed Ollama model; they are separate role-configured agents, not six separately trained models.
+Each agent gets a detailed role-specific system prompt and can discuss topics beyond its specialty rather than refusing unrelated conversation. They share the same locally installed Ollama model; they are separate role-configured agents, not six separately trained models. Their style, examples and explanations should adapt to the user's language, depth requests, corrections and preferences over time, using saved memory and supplied conversation history.
 
 ## Visual identity boundary
 
@@ -27,11 +27,19 @@ JARVIS, ULTRON and VENOM are visual references only, never NEXORA agents or char
 - Local Ollama model status for NEXORA and RYAN.
 - Specialist consultation from NEXORA to KAI, RYAN, MAYA, ANGEL or RIYA.
 
-NEXORA can consult up to two specialists per turn. Specialist calls are bounded and do not recursively call other agents. Tool execution stays on the computer.
+NEXORA can consult specialists when a task benefits from it. Specialist tool loops remain bounded to prevent runaway execution; this is an execution-safety guard, not a daily or per-chat conversation quota. Tool execution stays on the computer.
 
 ## Automation and permission boundaries
 
 MAYA's role prompt describes automation responsibilities; it does **not** mean browser, OS, editing or YouTube actions are already implemented. Only tools explicitly registered in the runtime can execute. Before publishing, deleting, purchasing, changing account settings or performing another consequential action, the system must request user approval. Report success only after checking the actual result.
+
+## Conversation continuity and no artificial chat quota
+
+- No fixed daily message allowance, per-character conversation quota, or intentional short-answer cap is part of the local runtime.
+- The bridge forwards every history item and memory note supplied by the client; it no longer silently truncates history to the latest ten messages or caps each history message at a fixed character count.
+- Ollama's context window is a real model/device limit, not a chat quota. Configure it with `NEXORA_NUM_CTX` (default 8192 tokens); larger windows require a compatible model and more RAM/VRAM. If a conversation grows beyond the active context, the product should preserve older turns in durable memory and compact summaries rather than silently forgetting them.
+- Agents should answer at the depth requested, cover unfamiliar topics honestly, ask a clarification only when needed, and say when they are uncertain instead of inventing facts. Use tools/research when available and appropriate.
+- Learning user preferences must be transparent and user-controllable; do not claim that every conversation is permanently remembered unless persistence is actually enabled.
 
 ## Free-use design
 
