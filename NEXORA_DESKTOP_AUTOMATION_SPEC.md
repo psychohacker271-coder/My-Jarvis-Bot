@@ -2,24 +2,30 @@
 
 This document records the target behavior for the Windows/laptop NEXORA application. It is a product and architecture specification, not a claim that every capability is already implemented.
 
-## 1. Visual identity: preserve the supplied reference
+## 1. Visual identity: original NEXORA characters, reference-inspired presentation
 
-The desktop experience must retain the user's 2:50 reference video's futuristic character-specific presentation rather than replacing it with a generic chatbot dashboard:
+**Important clarification:** JARVIS, ULTRON and VENOM are visual/style references only. They are not characters, agents, names, avatars or roles to add to NEXORA. NEXORA must retain its own six original characters and the roles already defined in the project.
 
-- **JARVIS**: golden circular reactor / HUD language.
-- **ULTRON**: red futuristic interface and mechanical intelligence aesthetic.
-- **VENOM**: purple glowing interface with expressive animated eyes.
-- **MAYA**: pink heart, particles and warm companion theme.
-- **NEXORA**: central blue/cyan command core coordinating the system.
+The supplied video is a reference for cinematic presentation: dramatic reveals, animated energy/core/eye effects, futuristic HUDs, lighting, particles, depth, transitions and polished motion. Recreate that level of presentation using original NEXORA designs. Do not copy the reference characters or simply rename them.
 
-Use a consistent high-quality 3D stage with full-body character presentation. Each character needs a distinct silhouette, materials, lighting, facial expression set, voice profile and themed background/HUD. Do not flatten all characters into identical avatars or merely recolour a static portrait.
+### Original NEXORA character identities
 
-### Character entry and switching
+- **NEXORA — central controller:** the primary command centre uses a JARVIS-like premium circular reactor/HUD language, but with NEXORA's own blue/cyan identity, original symbols, typography, motion design and core. It coordinates all agents and remains visually distinct from the specialists.
+- **KAI — gaming/general best friend:** his own gaming-inspired interface, original energetic entry, game telemetry/reticle/arena motifs and distinct voice/character animation. Handles gaming, Free Fire and everyday conversation.
+- **RYAN — technology/coding expert:** his own technical laboratory interface, original circuit/data-grid/code motifs, precision scan reveal and distinct voice/character animation. Handles programming, debugging, architecture and troubleshooting.
+- **MAYA — automation assistant:** her own warm pink/magenta automation interface, original particle/heart-light accents, confident cinematic entry and distinct voice/character animation. Handles permitted laptop/phone, browser, files, editing and YouTube workflows.
+- **ANGEL — playful companion:** her own original bright, expressive interface and gentle luminous entry, with distinct voice/character animation. Handles friendly conversation, hobbies and creative brainstorming.
+- **RIYA — study mentor:** her own calm, elegant learning interface with original teal/rose educational light motifs, reassuring entry and distinct voice/character animation. Handles Hinglish teaching, revision, quizzes and exam preparation.
 
-- On a character call, the currently active character performs an exit animation; the requested character enters with their own themed particles, light trails, reactor/HUD transition and sound cue.
-- JARVIS uses a golden reactor-style arrival; ULTRON uses a red mechanical/scanline-style reveal; VENOM uses a purple shadow/eye reveal; MAYA uses a pink heart/particle reveal; NEXORA uses a blue/cyan core activation.
-- Support idle motion, blinking, facial expressions, speech-synchronised lip movement and natural transitions. Keep animation responsive on an 8 GB laptop; provide quality settings rather than requiring maximum graphics at all times.
-- A spoken name activates that character and routes the task to that character's permitted skills. NEXORA remains the coordinator and can return to the foreground when needed.
+These are design directions, not final artwork. The exact palette, 3D model, outfit, facial design, HUD layout and motion should be original and consistent per character. Do not make all six identical avatars with only colour changes.
+
+### Entry, exit and character switching
+
+- When the user calls a character by name, the active character exits smoothly and the requested original NEXORA character enters with a signature animation, themed HUD transition, particles/light trails, camera movement and optional sound cue.
+- Every character needs a recognisable entry sequence, idle loop, exit sequence, expression set, blink, speech-synchronised lip movement and individual voice profile.
+- NEXORA's command centre uses a premium JARVIS-inspired circular HUD style; specialists each have their own separate interface and visual language. The style reference must never override their role or identity.
+- Keep animation responsive on the 8 GB laptop with selectable performance/quality settings and graceful fallback for weaker graphics.
+- A spoken name activates that character and routes the task to its permitted skills. NEXORA remains the coordinator and can return to the foreground when needed.
 
 ## 2. Voice-first command routing
 
@@ -95,7 +101,7 @@ NEXORA may propose and generate code autonomously after the user's command, but 
 
 ## 8. Delivery order
 
-1. Desktop foundation, character stage and reference-matched entry/exit animations.
+1. Desktop foundation, character stage and original character-specific entry/exit animations inspired by the supplied reference.
 2. Reliable voice command router and role-based character activation.
 3. Local file import and robust HD video inspection/render pipeline.
 4. Timeline: captions, transitions, overlays, audio and preview.
@@ -105,7 +111,7 @@ NEXORA may propose and generate code autonomously after the user's command, but 
 
 ## Uploaded visual reference observations
 
-The user supplied a 170-second, 360x640, 25fps phone recording of a laptop display. Visible reference moments include a blue/golden JARVIS-style control screen, a red ULTRON core reveal, a purple VENOM glowing-eyes reveal, and a MAYA download/end screen. Use these as visual direction for the desktop character stage and entry transitions: retain the distinct themed identity, dramatic reveal, animated core/eyes, glow and HUD treatment. The recording is a low-resolution reference capture, not source assets or proof that its depicted app features are implemented. Do not copy the download URL as a required dependency.
+The user supplied a 170-second, 360x640, 25fps phone recording of a laptop display. Visible moments show different cinematic interface/entry treatments, including a blue/golden circular command HUD, red core reveal, purple glowing-eyes reveal and a pink MAYA end screen. These are presentation references only. Do not add JARVIS, ULTRON or VENOM as NEXORA characters; build original NEXORA characters and apply comparable cinematic polish to their own separate interfaces and entries. The recording is a low-resolution reference capture, not source assets or proof that its depicted app features are implemented. Do not copy the download URL as a required dependency.
 
 ## Current implementation boundary
 
