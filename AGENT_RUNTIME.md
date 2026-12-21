@@ -15,6 +15,8 @@ Each agent gets a role-specific system prompt. They share the same locally insta
 
 ## Current local tools
 
+- MAYA-only local video tools: inspect source video metadata and render a new 1080x1920, 30fps H.264/AAC MP4 using FFmpeg. The original is preserved, existing output files are not overwritten, and the rendered file is checked with ffprobe.
+
 - Safe arithmetic calculator (AST allowlist; no eval or shell execution).
 - Local computer date/time.
 - Agent roster.
