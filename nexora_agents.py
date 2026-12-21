@@ -12,7 +12,7 @@ import operator
 from typing import Any
 
 import httpx
-from maya_media import inspect_video, render_vertical_short, render_cinematic_short
+from maya_media import discover_media_files, inspect_video, render_vertical_short, render_cinematic_short
 
 AGENTS: dict[str, dict[str, str]] = {
     "nexora": {"name": "NEXORA", "role": "Central AI controller and coordinator", "focus": "understanding user intent, routing commands to the right specialist, planning, coordinating agents, and checking whether actions actually succeeded"},
@@ -93,6 +93,15 @@ def tool_schemas(agent_id: str) -> list[dict[str, Any]]:
     if agent_id == "maya":
         tools.extend([
             {"type": "function", "function": {
+                "name": "discover_media_files",
+                "description": "Find video/audio files by filename in common user folders (Downloads, Desktop, Videos, Documents, OneDrive) or explicitly supplied folders inside the user's home directory. Does not scan chats or open file contents.",
+                "parameters": {"type": "object", "properties": {
+                    "query": {"type": "string", "description": "Optional words from the media filename."},
+                    "roots": {"type": "array", "items": {"type": "string"}, "maxItems": 12},
+                    "max_results": {"type": "integer", "minimum": 1, "maximum": 100}
+                }, "required": []}
+            }},
+            {"type": "function", "function": {
                 "name": "inspect_video",
                 "description": "Read metadata from a local video file. This does not modify the file.",
                 "parameters": {"type": "object", "properties": {"input_path": {"type": "string"}}, "required": ["input_path"]},
@@ -157,6 +166,15 @@ async def execute_tool(
         response.raise_for_status()
         models = [m.get("name", "") for m in response.json().get("models", [])]
         return json.dumps({"configured_model": model, "configured_model_installed": model in models, "installed_models": models}, ensure_ascii=False)
+    if name == "discover_media_files" and agent_id == "maya":
+        roots = arguments.get("roots")
+        if roots is not None and not isinstance(roots, list):
+            raise ValueError("roots must be a list of folder paths.")
+        return json.dumps(discover_media_files(
+            query=str(arguments.get("query", "")),
+            roots=roots,
+            max_results=int(arguments.get("max_results", 30)),
+        ), ensure_ascii=False)
     if name == "inspect_video" and agent_id == "maya":
         return json.dumps(inspect_video(str(arguments.get("input_path", ""))), ensure_ascii=False)
     if name == "render_vertical_short" and agent_id == "maya":
