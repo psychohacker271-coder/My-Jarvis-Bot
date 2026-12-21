@@ -104,6 +104,9 @@ def render_cinematic_short(
     """
     import math
 
+    for label, volume in (("music_volume", music_volume), ("voiceover_volume", voiceover_volume)):
+        if not isinstance(volume, (int, float)) or not math.isfinite(volume) or not 0 <= volume <= 2:
+            raise ValueError(f"{label} must be between 0 and 2.")
     source = Path(input_path).expanduser().resolve()
     target = Path(output_path).expanduser().resolve()
     if not source.is_file():
@@ -116,9 +119,6 @@ def render_cinematic_short(
         raise FileNotFoundError(f"Output folder does not exist: {target.parent}")
     if target.exists():
         raise FileExistsError(f"Output already exists; choose a new filename: {target}")
-    for label, volume in (("music_volume", music_volume), ("voiceover_volume", voiceover_volume)):
-        if not isinstance(volume, (int, float)) or not math.isfinite(volume) or not 0 <= volume <= 2:
-            raise ValueError(f"{label} must be between 0 and 2.")
 
     source_info = inspect_video(str(source))
     duration = source_info["duration_seconds"]
