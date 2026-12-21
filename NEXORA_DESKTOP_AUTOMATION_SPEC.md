@@ -32,18 +32,26 @@ Examples of intended commands:
 
 The router must identify the named character, intent, files, target application and required permissions. It should ask a short clarification only when an essential detail is missing. It must show task progress and report only verified outcomes.
 
-## 3. WhatsApp-to-Shorts workflow
+## 3. User-directed source discovery and media-to-Shorts workflow
 
-Target workflow for a WhatsApp video:
+WhatsApp is only one possible source. MAYA must work from any source the user explicitly names or selects, such as Downloads, Desktop, a chosen folder, an attached file, a connected phone, WhatsApp Desktop/Web, or another supported app.
 
-1. MAYA locates the user's chosen video through a supported, user-authorized WhatsApp Desktop/Web or file-import route. It must not silently read all chats or messages.
-2. MAYA confirms the selected source file and inspects its duration, resolution, frame rate, orientation, audio and available storage.
+Example commands:
+- "MAYA, Downloads folder mein latest gameplay video dhoondo aur Shorts banao."
+- "MAYA, Desktop ke Project folder mein jo recording hai usse edit karke preview dikhao."
+- "MAYA, WhatsApp Desktop mein jo video maine batayi hai use import karo."
+- "MAYA, connected phone ke selected video ko laptop par transfer karke edit karo."
+
+Target workflow:
+
+1. MAYA interprets the named source and opens/navigates only that user-directed location or app using a supported, permissioned adapter. If the source is ambiguous, ask which file/folder; do not silently scan the entire device, all chats or unrelated folders.
+2. MAYA shows candidate filenames, paths, thumbnails and metadata, then confirms the selected source when more than one plausible match exists. It inspects duration, resolution, frame rate, orientation, audio and available storage.
 3. MAYA prepares an editable timeline: selects useful moments, trims dead time, reframes gameplay/action for 9:16, adds readable captions, transitions, overlays, effects, optional voiceover and licensed/user-provided music/SFX.
 4. Render a high-quality preview and final export with sensible presets (for example 1080x1920, 30/60fps matched to source, H.264/H.265 where supported, quality-first bitrate/CRF). Preserve the original. Do not upscale low-resolution footage and claim it is true HD; clearly show source and export properties.
 5. Show the preview, title, description, thumbnail and destination. User approval is required before upload/publish or scheduling.
 6. After approval, publish through a supported official YouTube authorization/API route, then verify the returned video ID/status and report the result.
 
-If direct WhatsApp access is unavailable, MAYA should offer an explicit import from a user-selected WhatsApp download/file; it must never pretend it can access a phone's private WhatsApp media from the laptop without a transfer or authorization path.
+If a named app does not expose a supported integration, MAYA should guide or automate a user-approved export/download/import route where possible. For phone-originated media, use an authenticated transfer path; never pretend the laptop can access private phone storage or app data without a real connection and permission.
 
 ## 4. Quality and media pipeline
 
@@ -68,7 +76,7 @@ NEXORA may propose and generate code autonomously after the user's command, but 
 
 ## 6. Permission and privacy rules
 
-- User-selected files only; no broad silent scanning of private chats or folders.
+- User-directed locations and selected files only. A command to inspect a named folder permits navigation/search within that scope, not broad silent scanning of unrelated folders, private chats or the whole device.
 - Ask before account login/authorization, installing software, changing settings, deleting or overwriting data, purchases, public deployment, or publishing.
 - Preview before publishing. Approval for editing is not approval for upload.
 - Never expose local control servers directly to the public internet. Use authenticated, encrypted connections for device transfer and remote control.
@@ -94,6 +102,10 @@ NEXORA may propose and generate code autonomously after the user's command, but 
 5. Authenticated WhatsApp media import/transfer.
 6. YouTube account authorization, upload/scheduling and post-action verification.
 7. Restricted self-building tool/app/website workflow with tests and rollback.
+
+## Uploaded visual reference observations
+
+The user supplied a 170-second, 360x640, 25fps phone recording of a laptop display. Visible reference moments include a blue/golden JARVIS-style control screen, a red ULTRON core reveal, a purple VENOM glowing-eyes reveal, and a MAYA download/end screen. Use these as visual direction for the desktop character stage and entry transitions: retain the distinct themed identity, dramatic reveal, animated core/eyes, glow and HUD treatment. The recording is a low-resolution reference capture, not source assets or proof that its depicted app features are implemented. Do not copy the download URL as a required dependency.
 
 ## Current implementation boundary
 
