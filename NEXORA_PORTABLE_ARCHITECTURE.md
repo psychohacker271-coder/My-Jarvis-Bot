@@ -34,6 +34,22 @@ At startup, the client reports only non-sensitive capability facts: OS, app/core
 
 Never silently download a multi-gigabyte model or consume mobile data. Show size, destination and storage needs; ask before a large model download or major update.
 
+
+## 2A. Same experience, automatic task placement
+
+The user-facing NEXORA experience must remain consistent across phone, laptop and desktop. Device choice must not change character identity, conversation style, available shared memory, command names or the normal way the user asks for help.
+
+- Keep one conversation and character model across clients. A user can start a conversation on Android and continue it on the PC, subject to the user's chosen sync mode and a secure connection.
+- Route each task by capability, not by which device the user happens to be holding:
+  - **Phone-first tasks:** normal conversation, questions, study, lightweight planning, reminders, simple file operations on explicitly selected phone files, and lightweight previews.
+  - **PC tasks:** large-model inference, coding/builds, long-running research or processing, video editing/rendering, 3D workloads and desktop/browser automation.
+  - **Shared tasks:** NEXORA can coordinate a phone UI with the PC brain, or hand a task to a PC worker while showing progress and results on the phone.
+- The task router checks task requirements against currently connected devices, available resources, installed capabilities and user permissions. It selects the smallest capable device to avoid unnecessary battery, data and compute use.
+- If the PC is connected, normal chat can use the PC-hosted primary brain while the phone remains a lightweight client. If the PC is unavailable, the phone continues supported tasks using its local lightweight runtime or clearly explains which task must wait for the PC.
+- When a heavy task is handed to the PC, show its status on the phone and return the output to the same conversation. Do not silently transfer private files: request access to the specific file/folder and transfer only what the task needs over the authenticated encrypted connection.
+- The user can override automatic placement (phone only, PC only, or automatic) for a task. NEXORA must explain a device limitation rather than pretend a task ran locally.
+- Do not require the user to manually reopen a different app or repeat setup for every task. Pairing, permissions and device trust should be a one-time guided setup, revocable by the user.
+
 ## 3. Portable configuration and user data
 
 - Store settings, character preferences, chat history, memory, plugin state and user-created projects in a documented versioned data directory, separate from the app installation directory.
