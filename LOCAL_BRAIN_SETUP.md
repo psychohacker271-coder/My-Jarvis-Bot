@@ -5,6 +5,7 @@ This helper connects NEXORA to a local Ollama model without a paid AI API key an
 ## 1. Requirements
 - Windows laptop with Ollama installed and running.
 - Python 3.10 or newer.
+- FFmpeg and ffprobe installed and available on PATH (required for MAYA video tools; install separately from Python packages).
 - A local Ollama model installed. The default is `qwen3.5:0.8b`; if yours has a different name, set `OLLAMA_MODEL` before starting.
 
 ## 2. Download the files
@@ -41,7 +42,7 @@ Keep both Ollama and the Local Brain terminal running while chatting. Edge TTS r
 The role prompts describe intended responsibilities. They do not grant device access by themselves. The current runtime's safe local tools are arithmetic, local date/time, agent roster and installed Ollama model status. NEXORA can consult up to two specialists in one turn. Tool use depends on the selected Ollama model supporting tool calling; if it does not, normal local chat still works.
 
 ## MAYA local video tools
-The local runtime includes `maya_media.py`, which requires FFmpeg and ffprobe on the computer running the brain. MAYA can inspect a local video and render a new 1080x1920, 30fps MP4. It never overwrites the source or an existing output. This first step is a vertical-format conversion, not yet the complete effects/captions/music/voiceover editor. The paths must exist on the computer hosting the brain; a phone cannot pass its local Android file path to a laptop-hosted brain without a file-transfer/upload layer.
+The local runtime includes `maya_media.py`, which requires FFmpeg and ffprobe on the computer running the brain. Check availability with `ffmpeg -version` and `ffprobe -version`. MAYA can inspect a local video and render a new 1080x1920, 30fps MP4. It never overwrites the source or an existing output. This first step is a vertical-format conversion, not yet the complete effects/captions/music/voiceover editor. The paths must exist on the computer hosting the brain; a phone cannot pass its local Android file path to a laptop-hosted brain without a file-transfer/upload layer.
 
 ## 6. Android phone
 The phone cannot use the laptop's `127.0.0.1` address. For phone access, configure a trusted HTTPS tunnel to the laptop's local port 8765, then paste that HTTPS address and the same token into NEXORA Settings. Do not expose port 8765 directly to the public internet.
