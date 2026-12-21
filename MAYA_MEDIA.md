@@ -42,3 +42,26 @@ When the brain runs on a laptop, paths refer to the laptop's filesystem. An Andr
 ```powershell
 py -m unittest discover -s tests -v
 ```
+
+
+## Cinematic render with supplied audio
+
+MAYA also has `render_cinematic_short`. It applies a restrained contrast/saturation/sharpening pass, converts to vertical 1080x1920 at 30fps, and can mix optional user-supplied music and voiceover files.
+
+Example Python call:
+
+```python
+from maya_media import render_cinematic_short
+
+result = render_cinematic_short(
+    "gameplay.mp4",
+    "gameplay_cinematic.mp4",
+    music_path="music.mp3",          # optional
+    voiceover_path="voiceover.mp3",  # optional
+    music_volume=0.18,
+    voiceover_volume=1.0,
+)
+print(result)
+```
+
+The music and voiceover are not generated or downloaded by this function; they must already exist as local files. Music loops to cover the source duration, and the final render is capped to the source video's duration. This function does not add captions, transitions between multiple clips, animated overlays or YouTube publishing. Use only audio the user owns or is licensed to use.
