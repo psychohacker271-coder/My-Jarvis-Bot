@@ -1,34 +1,42 @@
 # NEXORA Local Multi-Agent Runtime
 
-NEXORA uses a small local Python agent runtime rather than a hosted orchestration subscription. It is designed for the user's Windows laptop and Ollama installation.
+NEXORA uses a small local Python agent runtime rather than a hosted orchestration subscription. It is designed for the user's computer and Ollama installation.
 
-## Agents
-- NEXORA: central coordinator; can consult a specialist and combine the answer.
-- KAI: friendly everyday and gaming companion.
-- RYAN: technology, coding and troubleshooting specialist.
-- MAYA: study mentor for school subjects and practice.
-- ANGEL: friendly classmate and creative brainstorming partner.
-- RIYA: supportive companion for reflection and healthy routines.
+## Corrected character roles
 
-Each agent gets a role-specific system prompt and only the tools appropriate to that role. They share the same locally installed Ollama model; they are separate agent roles, not six separately trained models.
+- **NEXORA** — central AI controller. Understands requests, routes work to specialists, coordinates results and checks whether actions really succeeded.
+- **KAI** — male best friend, gaming/Free Fire and everyday companion.
+- **RYAN** — male technology and coding expert for programming, debugging, architecture and troubleshooting.
+- **MAYA** — female best friend and automation assistant for permitted phone/laptop workflows, browser/file automation, video editing workflows and YouTube creator operations.
+- **ANGEL** — playful female companion for friendly conversation, hobbies and creative brainstorming.
+- **RIYA** — study partner and patient learning mentor for Hinglish explanations, step-by-step teaching, revision, quizzes and exam preparation.
+
+Each agent gets a role-specific system prompt. They share the same locally installed Ollama model; they are separate role-configured agents, not six separately trained models.
 
 ## Current local tools
+
 - Safe arithmetic calculator (AST allowlist; no eval or shell execution).
 - Local computer date/time.
 - Agent roster.
 - Local Ollama model status for NEXORA and RYAN.
 - Specialist consultation from NEXORA to KAI, RYAN, MAYA, ANGEL or RIYA.
 
-NEXORA can consult up to two specialists per turn. Specialist calls are bounded and do not recursively call other agents. Tool execution stays on the laptop.
+NEXORA can consult up to two specialists per turn. Specialist calls are bounded and do not recursively call other agents. Tool execution stays on the computer.
+
+## Automation and permission boundaries
+
+MAYA's role prompt describes automation responsibilities; it does **not** mean browser, OS, editing or YouTube actions are already implemented. Only tools explicitly registered in the runtime can execute. Before publishing, deleting, purchasing, changing account settings or performing another consequential action, the system must request user approval. Report success only after checking the actual result.
 
 ## Free-use design
+
 - No paid model API, hosted agent subscription, or per-message provider billing is used by this runtime.
 - Ollama runs the selected model locally, so ordinary local inference has no provider message quota.
 - Practical limits remain: computer uptime, RAM/CPU/GPU, model size, disk space, electricity, and network access for optional online services.
 - Hatchable's free hosting has its own daily bandwidth quota. Local inference avoids routing each prompt through a paid hosted model, but the PWA still needs its hosting/CDN for page and model downloads.
-- For phone use, the laptop must remain on and a trusted HTTPS tunnel must be configured. Never expose the local brain port directly to the public internet.
+- For phone use through a laptop-hosted brain, the laptop must remain on and a trusted HTTPS tunnel must be configured. Never expose the local brain port directly to the public internet.
 
 ## Model compatibility
+
 Ollama supports tool calling and agent loops for compatible models. NEXORA sends tool schemas to Ollama. If the selected model rejects tool schemas, the bridge falls back to ordinary chat so existing models remain usable; specialist delegation and tool execution then will not be available until a compatible model is selected.
 
 Official references:
@@ -39,6 +47,7 @@ Official references:
 LangGraph and CrewAI were reviewed as open-source orchestration options. The current runtime intentionally uses a smaller custom loop to avoid adding large dependencies to an 8 GB laptop.
 
 ## Tests
+
 Run:
 ```powershell
 py -m unittest discover -s tests -v
