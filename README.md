@@ -1,13 +1,13 @@
 # NEXORA AI
 
-A voice-first personal AI companion project. The live web/PWA application is hosted on Hatchable; this repository branch records project documentation and the local Windows brain helper. Hatchable remains the live application source of truth.
+A voice-first personal AI companion project. The current development direction is a unified laptop-first NEXORA application, developed through VS Code and the terminal. This branch contains the local brain, agent runtime, media foundation and desktop product specifications.
 
 ## Live app
 https://nexora-ai-nv88.hatchable.site
 
 - Current live Hatchable version: **v77**
 - Hatchable project: `proj_LfgsvYRQRBpg`
-- Hatchable is the deployment source of truth. This GitHub branch is project documentation and local helper code, not the live app source or an APK.
+- The Hatchable v77 URL is an earlier hosted PWA reference, not the required development workflow for the new desktop automation system. The desktop application is not yet deployed or packaged.
 
 ## Companion characters
 
@@ -28,6 +28,9 @@ NEXORA and each companion have separate pitch/rate profiles. The browser selects
 
 ## Free local AI brain
 This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `requirements-local-brain.txt`, `START_NEXORA_BRAIN.bat`, `AGENT_RUNTIME.md` and `LOCAL_BRAIN_SETUP.md`. The FastAPI bridge streams replies from a local Ollama model in the NDJSON format expected by the NEXORA frontend. A lightweight local multi-agent runtime gives all six profiles corrected role-specific instructions and tool permissions. NEXORA can consult KAI, RYAN, MAYA, ANGEL or RIYA, and agents can use safe local calculator/time/agent-list tools. No separate paid agent service or per-message API is involved. It also offers optional per-character Microsoft Edge neural TTS voices through the same token-protected laptop bridge. Neural TTS is OFF by default because spoken reply text is sent to an online speech service; the user must enable it in NEXORA Settings. No paid AI API key is required. The laptop must run Ollama and the bridge; Android access additionally needs a trusted HTTPS tunnel. The Windows launcher checks/starts Ollama, installs dependencies and starts the local server. The brain is not connected until the user starts it and NEXORA's connection test succeeds.
+
+## Desktop automation target
+See [NEXORA_DESKTOP_AUTOMATION_SPEC.md](NEXORA_DESKTOP_AUTOMATION_SPEC.md) for the reference-matched JARVIS/ULTRON/VENOM/MAYA character presentation, cinematic entry/exit animations, voice-first commands, WhatsApp-to-Shorts workflow, HD render requirements, approval gates and self-building tools/apps/websites architecture. These are target requirements, not claims of completed functionality.
 
 ## Current foundations
 - MAYA has a local FFmpeg video foundation in the Python runtime: inspect source metadata, render vertical 1080x1920 30fps MP4s, apply a restrained cinematic colour/sharpness pass, and optionally mix user-supplied music and voiceover. The original is preserved and output is verified. Captions, multi-clip transitions, animated overlays, voice generation and YouTube publishing are not yet implemented.
@@ -52,4 +55,4 @@ This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `requirements-
 - Local GLB asset provenance/license must be confirmed before redistribution.
 
 ## Development
-Use Hatchable to inspect, test and deploy app source. Use GitHub for project documentation, the local brain helper, history and code review. This branch is not the live app's source of truth.
+The requested development workflow is VS Code + terminal, with this GitHub branch used for source history, review and CI. Do not require the user to operate the Hatchable UI for new NEXORA development. The earlier hosted PWA may remain available as a reference, but the unified desktop application must be built and tested from the codebase.
