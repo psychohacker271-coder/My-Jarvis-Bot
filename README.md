@@ -33,7 +33,7 @@ This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `requirements-
 See [NEXORA_DESKTOP_AUTOMATION_SPEC.md](NEXORA_DESKTOP_AUTOMATION_SPEC.md) for the reference-matched JARVIS/ULTRON/VENOM/MAYA character presentation, cinematic entry/exit animations, voice-first commands, WhatsApp-to-Shorts workflow, HD render requirements, approval gates and self-building tools/apps/websites architecture. These are target requirements, not claims of completed functionality.
 
 ## Current foundations
-- MAYA has a local FFmpeg video foundation in the Python runtime: inspect source metadata, render vertical 1080x1920 30fps MP4s, apply a restrained cinematic colour/sharpness pass, and optionally mix user-supplied music and voiceover. The original is preserved and output is verified. Captions, multi-clip transitions, animated overlays, voice generation and YouTube publishing are not yet implemented.
+- MAYA has bounded local media discovery in common user folders and a local FFmpeg video foundation: inspect source metadata, render vertical 1080x1920 30fps MP4s, apply a restrained cinematic colour/sharpness pass, and optionally mix user-supplied music and voiceover. The original is preserved and output is verified. Captions, multi-clip transitions, animated overlays, voice generation and YouTube publishing are not yet implemented.
 - Five selectable companion profiles and local full-body GLB models.
 - Three.js renderer with GLTF/VRM loader support, skeletons, idle animation and speech facial morphs.
 - Browser speech recognition, wake phrase handling and device-dependent speech synthesis.
