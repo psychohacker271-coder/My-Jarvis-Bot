@@ -1,13 +1,13 @@
 # NEXORA AI
 
-A voice-first personal AI companion project. The current development direction is a unified laptop-first NEXORA application, developed through VS Code and the terminal. This branch contains the local brain, agent runtime, media foundation and desktop product specifications.
+A voice-first personal AI companion project. Development is phone-first (Android browser/PWA primary) with laptop support, managed through GitHub source history, review and CI. This branch contains the local brain, agent runtime, media foundation and architecture specifications.
 
 ## Live app
 https://nexora-ai-nv88.hatchable.site
 
-- Current live Hatchable version: **v77**
+- Current live Hatchable version: **v81** (companion profile sync added after v77 cel-shaded material pass and v68 GLB validation)
 - Hatchable project: `proj_LfgsvYRQRBpg`
-- The Hatchable v77 URL is an earlier hosted PWA reference, not the required development workflow for the new desktop automation system. The desktop application is not yet deployed or packaged.
+- The Hatchable v81 URL is an earlier hosted PWA reference, not the required development workflow. Phase 2 plans a fresh, lightweight, phone-first responsive UI directly inside this repository rather than depending on Hatchable.
 
 ## Companion characters
 
@@ -27,7 +27,7 @@ The Hatchable project contains five local GLB 2.0 files under `public/models/`: 
 NEXORA and each companion have separate pitch/rate profiles. The browser selects from voices installed on the device and uses gender-aware voice selection where possible. Actual voice names and quality depend on Android/Windows speech engines; if a device exposes only one suitable voice, pitch/rate can differ but the underlying voice may remain the same. Guaranteed unique neural voices require a bundled local TTS runtime and individually licensed voice models.
 
 ## Free local AI brain
-This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `requirements-local-brain.txt`, `START_NEXORA_BRAIN.bat`, `AGENT_RUNTIME.md` and `LOCAL_BRAIN_SETUP.md`. The FastAPI bridge streams replies from a local Ollama model in the NDJSON format expected by the NEXORA frontend. A lightweight local multi-agent runtime gives all six profiles corrected role-specific instructions and tool permissions. NEXORA can consult KAI, RYAN, MAYA, ANGEL or RIYA, and agents can use safe local calculator/time/agent-list tools. No separate paid agent service or per-message API is involved. It also offers optional per-character Microsoft Edge neural TTS voices through the same token-protected laptop bridge. Neural TTS is OFF by default because spoken reply text is sent to an online speech service; the user must enable it in NEXORA Settings. No paid AI API key is required. The laptop must run Ollama and the bridge; Android access additionally needs a trusted HTTPS tunnel. The Windows launcher checks/starts Ollama, installs dependencies and starts the local server. The brain is not connected until the user starts it and NEXORA's connection test succeeds.
+This branch includes `nexora_local_brain.py`, `nexora_agents.py`, `maya_media.py`, `requirements-local-brain.txt`, `requirements-tts-optional.txt`, `START_NEXORA_BRAIN.bat`, `AGENT_RUNTIME.md`, `LOCAL_BRAIN_SETUP.md` and `OFFLINE_TTS_EVALUATION.md`. The FastAPI bridge streams replies from a local Ollama model in the NDJSON format expected by the NEXORA frontend. Core installation (`requirements-local-brain.txt`) has **zero** mandatory online-service or paid API dependencies. It uses **`X-Nexora-Token`** as the primary auth header (while keeping legacy **`X-Annu-Token`** accepted for Hatchable v81 compatibility), persists the local token privately in `~/.nexora/brain_token` without printing it to logs or responses, and runs blocking media tools in a worker thread (`asyncio.to_thread`) so the API stays responsive. A lightweight local multi-agent runtime gives all six profiles corrected role-specific instructions and tool permissions. NEXORA can consult KAI, RYAN, MAYA, ANGEL or RIYA, and agents can use safe local calculator/time/agent-list tools. No separate paid agent service or per-message API is involved. Optional per-character Microsoft Edge neural TTS voices live separately in `requirements-tts-optional.txt` (`edge-tts` is NOT installed by default because spoken reply text is sent to an online unofficial service; if omitted, `/tts` returns HTTP 503 while chat, memory, and tools keep working offline). Browser `speechSynthesis` remains the zero-download fallback; see [OFFLINE_TTS_EVALUATION.md](OFFLINE_TTS_EVALUATION.md) for the Sherpa-ONNX / Piper TTS evaluation, storage requirements, licensing, and Android/Windows compatibility. No paid AI API key is required. The laptop must run Ollama and the bridge; Android access additionally needs a trusted HTTPS tunnel (e.g., Tailscale Serve). The Windows launcher verifies all required files, checks/starts Ollama, installs core offline dependencies and starts the local server. The brain is not connected until the user starts it and NEXORA's connection test succeeds.
 
 ## Portable multi-device architecture
 

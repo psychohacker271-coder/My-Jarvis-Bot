@@ -14,6 +14,18 @@ if not exist "nexora_agents.py" (
   exit /b 1
 )
 
+if not exist "maya_media.py" (
+  echo Missing maya_media.py. Download all NEXORA setup files into this folder first.
+  pause
+  exit /b 1
+)
+
+if not exist "requirements-local-brain.txt" (
+  echo Missing requirements-local-brain.txt. Download all NEXORA setup files into this folder first.
+  pause
+  exit /b 1
+)
+
 set "OLLAMA_EXE="
 for /f "delims=" %%I in ('where ollama 2^>nul') do if not defined OLLAMA_EXE set "OLLAMA_EXE=%%I"
 if not defined OLLAMA_EXE if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" set "OLLAMA_EXE=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
@@ -37,10 +49,14 @@ goto waitollama
 
 :ollama_ready
 echo.
-echo Installing or checking NEXORA Local Brain dependencies...
+echo Installing or checking core offline NEXORA Local Brain dependencies...
 py -m pip install -r requirements-local-brain.txt
 if errorlevel 1 goto install_failed
 
+echo.
+echo Core install has no online-service dependencies.
+echo Optional online Edge TTS is separate: py -m pip install -r requirements-tts-optional.txt
+echo See OFFLINE_TTS_EVALUATION.md for offline TTS options (Sherpa-ONNX / Piper / browser speechSynthesis).
 echo.
 echo Starting NEXORA Local Brain. Keep this window open.
 py nexora_local_brain.py

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.env.*
+brain_token
+*.local_token
+.DS_Store
+Thumbs.db
