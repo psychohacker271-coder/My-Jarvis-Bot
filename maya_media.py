@@ -105,7 +105,12 @@ def render_cinematic_short(
     import math
 
     for label, volume in (("music_volume", music_volume), ("voiceover_volume", voiceover_volume)):
-        if not isinstance(volume, (int, float)) or not math.isfinite(volume) or not 0 <= volume <= 2:
+        if (
+            isinstance(volume, bool)
+            or not isinstance(volume, (int, float))
+            or not math.isfinite(volume)
+            or not 0 <= volume <= 2
+        ):
             raise ValueError(f"{label} must be between 0 and 2.")
     source = Path(input_path).expanduser().resolve()
     target = Path(output_path).expanduser().resolve()
@@ -251,9 +256,9 @@ def discover_media_files(
 
     if not isinstance(query, str) or len(query) > 160:
         raise ValueError("Search text must be 160 characters or fewer.")
-    if not isinstance(max_results, int) or not 1 <= max_results <= 100:
+    if isinstance(max_results, bool) or not isinstance(max_results, int) or not 1 <= max_results <= 100:
         raise ValueError("max_results must be between 1 and 100.")
-    if not isinstance(max_scan, int) or not 1 <= max_scan <= 20000:
+    if isinstance(max_scan, bool) or not isinstance(max_scan, int) or not 1 <= max_scan <= 20000:
         raise ValueError("max_scan must be between 1 and 20000.")
 
     terms = [part.casefold() for part in query.split() if part.strip()]

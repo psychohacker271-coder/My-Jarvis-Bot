@@ -37,9 +37,15 @@ MAYA's role prompt describes automation responsibilities; it does **not** mean b
 
 - No fixed daily message allowance, per-character conversation quota, or intentional short-answer cap is part of the local runtime.
 - The bridge forwards every history item and memory note supplied by the client; it no longer silently truncates history to the latest ten messages or caps each history message at a fixed character count.
-- Ollama's context window is a real model/device limit, not a chat quota. Configure it with `NEXORA_NUM_CTX` (default 8192 tokens); larger windows require a compatible model and more RAM/VRAM. If a conversation grows beyond the active context, the product should preserve older turns in durable memory and compact summaries rather than silently forgetting them.
+- Ollama's context window is a real model/device limit, not a chat quota. Configure it with `NEXORA_NUM_CTX` (default 8192 tokens); it is forwarded to the tool loop, specialist consultations, final synthesis pass, and streaming fallback. Larger windows require a compatible model and more RAM/VRAM. If a conversation grows beyond the active context, the product should preserve older turns in durable memory and compact summaries rather than silently forgetting them.
 - Agents should answer at the depth requested, cover unfamiliar topics honestly, ask a clarification only when needed, and say when they are uncertain instead of inventing facts. Use tools/research when available and appropriate.
 - Learning user preferences must be transparent and user-controllable; do not claim that every conversation is permanently remembered unless persistence is actually enabled.
+
+## Non-blocking execution and authentication
+
+- MAYA's filesystem scans, `ffprobe` inspections, and FFmpeg renders run via `asyncio.to_thread(...)` so the FastAPI event loop stays responsive to `/health`, `/tts`, and concurrent requests.
+- `X-Nexora-Token` is the primary authentication header. Legacy `X-Annu-Token` remains accepted for backward compatibility with the Hatchable v81 frontend. If `X-Nexora-Token` is sent, it is validated exclusively.
+- The local access token persists privately in `~/.nexora/brain_token` (or `NEXORA_TOKEN_FILE` / `NEXORA_ACCESS_TOKEN`) and is never printed to logs or returned in responses.
 
 ## Free-use design
 
@@ -65,6 +71,7 @@ LangGraph and CrewAI were reviewed as open-source orchestration options. The cur
 Run:
 ```powershell
 py -m unittest discover -s tests -v
-py -m compileall -q nexora_local_brain.py nexora_agents.py
+py -m compileall -q nexora_local_brain.py nexora_agents.py maya_media.py
 ```
-GitHub Actions runs the same checks for commits to `nexora-project-docs`.
+On Linux/Termux, use `python3` instead of `py`.
+GitHub Actions runs the same checks for commits to `nexora-project-docs`. API tests in `tests/test_local_brain_api.py` run automatically whenever `fastapi` and `httpx` are installed.

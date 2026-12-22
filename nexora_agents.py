@@ -6,6 +6,7 @@ The Ollama model runs on the user's own computer.
 from __future__ import annotations
 
 import ast
+import asyncio
 import datetime as dt
 import json
 import operator
@@ -94,7 +95,7 @@ def tool_schemas(agent_id: str) -> list[dict[str, Any]]:
         tools.extend([
             {"type": "function", "function": {
                 "name": "discover_media_files",
-                "description": "Find video/audio files by filename in common user folders (Downloads, Desktop, Videos, Documents, OneDrive) or explicitly supplied folders inside the user's home directory. Does not scan chats or open file contents.",
+                "description": "Find video/audio files by filename in common user folders (Downloads, Desktop, Videos, Documents, OneDrive) or explicitly named folders elsewhere (including a data drive). Whole drive/filesystem roots are rejected. Does not scan chats or open file contents.",
                 "parameters": {"type": "object", "properties": {
                     "query": {"type": "string", "description": "Optional words from the media filename."},
                     "roots": {"type": "array", "items": {"type": "string"}, "maxItems": 12},
@@ -139,21 +140,45 @@ def tool_schemas(agent_id: str) -> list[dict[str, Any]]:
         }})
     return tools
 
-async def _model_reply(client: httpx.AsyncClient, ollama_url: str, model: str, system: str, task: str) -> str:
+
+def _parse_int_arg(value: Any, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer.")
+    return value
+
+
+def _parse_float_arg(value: Any, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a number.")
+    return float(value)
+
+
+async def _model_reply(
+    client: httpx.AsyncClient,
+    ollama_url: str,
+    model: str,
+    system: str,
+    task: str,
+    *,
+    num_ctx: int = 8192,
+) -> str:
     response = await client.post(
         f"{ollama_url}/api/chat",
         json={"model": model, "stream": False, "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": task[:4000]},
-        ], "options": {"temperature": 0.55}},
+        ], "options": {"temperature": 0.55, "num_ctx": num_ctx}},
     )
     response.raise_for_status()
     return str((response.json().get("message") or {}).get("content", "")).strip()
+
 
 async def execute_tool(
     name: str, arguments: dict[str, Any], *, agent_id: str,
     client: httpx.AsyncClient, ollama_url: str, model: str,
     max_delegations: int = 2,
+    delegation_count: int = 0,
+    num_ctx: int = 8192,
 ) -> str:
     if name == "get_current_time":
         return dt.datetime.now().astimezone().isoformat(timespec="seconds")
@@ -170,27 +195,43 @@ async def execute_tool(
         roots = arguments.get("roots")
         if roots is not None and not isinstance(roots, list):
             raise ValueError("roots must be a list of folder paths.")
-        return json.dumps(discover_media_files(
+        raw_max = arguments.get("max_results", 30)
+        max_results = _parse_int_arg(raw_max, "max_results")
+        result = await asyncio.to_thread(
+            discover_media_files,
             query=str(arguments.get("query", "")),
             roots=roots,
-            max_results=int(arguments.get("max_results", 30)),
-        ), ensure_ascii=False)
+            max_results=max_results,
+        )
+        return json.dumps(result, ensure_ascii=False)
     if name == "inspect_video" and agent_id == "maya":
-        return json.dumps(inspect_video(str(arguments.get("input_path", ""))), ensure_ascii=False)
+        result = await asyncio.to_thread(inspect_video, str(arguments.get("input_path", "")))
+        return json.dumps(result, ensure_ascii=False)
     if name == "render_vertical_short" and agent_id == "maya":
-        return json.dumps(render_vertical_short(
-            str(arguments.get("input_path", "")), str(arguments.get("output_path", ""))
-        ), ensure_ascii=False)
+        result = await asyncio.to_thread(
+            render_vertical_short,
+            str(arguments.get("input_path", "")),
+            str(arguments.get("output_path", "")),
+        )
+        return json.dumps(result, ensure_ascii=False)
     if name == "render_cinematic_short" and agent_id == "maya":
-        return json.dumps(render_cinematic_short(
+        music_volume = _parse_float_arg(arguments.get("music_volume", 0.18), "music_volume")
+        voiceover_volume = _parse_float_arg(arguments.get("voiceover_volume", 1.0), "voiceover_volume")
+        result = await asyncio.to_thread(
+            render_cinematic_short,
             str(arguments.get("input_path", "")),
             str(arguments.get("output_path", "")),
             music_path=str(arguments["music_path"]) if arguments.get("music_path") else None,
             voiceover_path=str(arguments["voiceover_path"]) if arguments.get("voiceover_path") else None,
-            music_volume=float(arguments.get("music_volume", 0.18)),
-            voiceover_volume=float(arguments.get("voiceover_volume", 1.0)),
-        ), ensure_ascii=False)
+            music_volume=music_volume,
+            voiceover_volume=voiceover_volume,
+        )
+        return json.dumps(result, ensure_ascii=False)
     if name == "consult_agent" and agent_id == "nexora":
+        if delegation_count >= max_delegations:
+            raise ValueError(
+                f"NEXORA has reached the {max_delegations}-specialist consultation limit for this turn."
+            )
         specialist = str(arguments.get("agent_id", "")).lower()
         task = str(arguments.get("task", "")).strip()
         if specialist not in ("kai", "ryan", "maya", "angel", "riya") or not task:
@@ -205,6 +246,6 @@ async def execute_tool(
             "Give a complete, thoughtful and useful contribution at the depth the task needs. "
             "You are an AI, not a human. Never claim external actions were completed."
         )
-        answer = await _model_reply(client, ollama_url, model, system, task)
+        answer = await _model_reply(client, ollama_url, model, system, task, num_ctx=num_ctx)
         return json.dumps({"agent": profile["name"], "contribution": answer}, ensure_ascii=False)
     raise ValueError(f"Tool '{name}' is not available to agent '{agent_id}'.")

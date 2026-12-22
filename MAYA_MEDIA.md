@@ -2,7 +2,7 @@
 
 ## Scope
 
-The first version provides a safe local FFmpeg foundation for a later editor pipeline. It can inspect a video and make a vertical 1080x1920, 30fps MP4 copy. It is not yet a cinematic editor: captions, transitions, effects, music mixing, voiceover generation, scene selection and YouTube upload are not implemented here.
+The first version provides a safe local FFmpeg foundation for a later editor pipeline. It can inspect a video, make a vertical 1080x1920 30fps MP4 copy, and create a cinematic copy with optional user-supplied music and voiceover mixing (`render_cinematic_short`). It is not yet a full timeline editor: captions, multi-clip transitions, animated overlays, voiceover generation, scene selection and YouTube upload are not implemented here.
 
 ## Requirements
 
@@ -24,6 +24,7 @@ MAYA receives the following local tools:
 - `discover_media_files(query, roots, max_results)`: find media by filename in common user folders (Downloads, Desktop, Videos, Documents and OneDrive), or explicitly named folders elsewhere, including a user-selected data drive. It skips hidden/system folders, limits the scan and reads filenames/metadata only; it does not open chats or media contents.
 - `inspect_video(input_path)`: read duration, file size, streams, codecs and dimensions.
 - `render_vertical_short(input_path, output_path)`: create a new H.264/AAC MP4 with 1080x1920 dimensions and 30fps.
+- `render_cinematic_short(input_path, output_path, ...)`: create a cinematic vertical MP4 with optional user-supplied music and voiceover mixing.
 
 Safety behavior:
 
@@ -31,6 +32,8 @@ Safety behavior:
 - Output path must be different from the source.
 - Existing output files are never overwritten.
 - FFmpeg is launched without a shell.
+- Boolean values are rejected for numeric bounds (`max_results`, `max_scan`, `music_volume`, `voiceover_volume`).
+- In `nexora_local_brain.py`, media scans and renders run via `asyncio.to_thread(...)` so the API stays responsive during long jobs.
 - The output is checked with ffprobe after rendering.
 - A failed render is not reported as successful.
 

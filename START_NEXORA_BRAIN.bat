@@ -14,6 +14,18 @@ if not exist "nexora_agents.py" (
   exit /b 1
 )
 
+if not exist "maya_media.py" (
+  echo Missing maya_media.py. Download all NEXORA setup files into this folder first.
+  pause
+  exit /b 1
+)
+
+if not exist "requirements-local-brain.txt" (
+  echo Missing requirements-local-brain.txt. Download all NEXORA setup files into this folder first.
+  pause
+  exit /b 1
+)
+
 set "OLLAMA_EXE="
 for /f "delims=" %%I in ('where ollama 2^>nul') do if not defined OLLAMA_EXE set "OLLAMA_EXE=%%I"
 if not defined OLLAMA_EXE if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" set "OLLAMA_EXE=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
