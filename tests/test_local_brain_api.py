@@ -357,6 +357,7 @@ class LocalBrainApiTests(unittest.TestCase):
         with patch.object(brain, "edge_tts", None):
             resp_503 = self.client.post("/tts", json={"text": "Hello"}, headers=headers)
         self.assertEqual(resp_503.status_code, 503)
+        self.assertIn("requirements-tts-optional.txt", resp_503.json()["detail"])
 
         captured = {}
 

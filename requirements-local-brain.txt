@@ -1,4 +1,5 @@
+# Core local-only dependencies for NEXORA Local Brain.
+# No paid APIs, API keys, or online-service packages are required here.
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30,<1
 httpx>=0.27,<1
-edge-tts>=7.0,<8

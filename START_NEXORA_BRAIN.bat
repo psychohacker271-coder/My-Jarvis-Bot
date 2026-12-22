@@ -49,10 +49,14 @@ goto waitollama
 
 :ollama_ready
 echo.
-echo Installing or checking NEXORA Local Brain dependencies...
+echo Installing or checking core offline NEXORA Local Brain dependencies...
 py -m pip install -r requirements-local-brain.txt
 if errorlevel 1 goto install_failed
 
+echo.
+echo Core install has no online-service dependencies.
+echo Optional online Edge TTS is separate: py -m pip install -r requirements-tts-optional.txt
+echo See OFFLINE_TTS_EVALUATION.md for offline TTS options (Sherpa-ONNX / Piper / browser speechSynthesis).
 echo.
 echo Starting NEXORA Local Brain. Keep this window open.
 py nexora_local_brain.py

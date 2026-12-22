@@ -32,7 +32,17 @@ On Linux/Termux:
 cat ~/.nexora/brain_token
 ```
 
-Keep the token file private and never commit it or paste it into public chats/issues. The requirements file installs the optional free Edge TTS fallback; if you omit `edge-tts`, chat and tools still work and `/tts` returns HTTP 503.
+Keep the token file private and never commit it or paste it into public chats/issues.
+
+The core `requirements-local-brain.txt` installs **only** local-first server dependencies (`fastapi`, `uvicorn[standard]`, `httpx`) — zero paid APIs and zero online-service packages. Browser `window.speechSynthesis` remains the zero-download fallback on Android/desktop.
+
+For optional neural voices:
+- **Offline (recommended roadmap):** See [OFFLINE_TTS_EVALUATION.md](OFFLINE_TTS_EVALUATION.md) for Sherpa-ONNX / Piper TTS setup notes, storage sizes, licensing, and Android/Windows compatibility.
+- **Optional online `edge-tts`:** Explicitly opt in with:
+  ```powershell
+  py -m pip install -r requirements-tts-optional.txt
+  ```
+  If omitted, chat, memory, tools, and local automation keep working offline and `/tts` returns HTTP `503`.
 
 ## 4. Connect NEXORA
 In NEXORA → Settings:
@@ -50,7 +60,7 @@ Useful optional environment variables:
 - `NEXORA_TOKEN_FILE` (default `~/.nexora/brain_token`)
 - `NEXORA_ACCESS_TOKEN` (optional env override; takes precedence over the token file)
 
-Keep both Ollama and the Local Brain terminal running while chatting. Edge TTS requires an internet connection and is an optional online third-party service; it is not fully offline.
+Keep both Ollama and the Local Brain terminal running while chatting. `edge-tts` (if manually installed from `requirements-tts-optional.txt`) requires an internet connection and is an optional unofficial online third-party service; it is not offline.
 
 ## 5. Corrected agent responsibilities
 - **NEXORA:** central controller, intent routing, specialist coordination and action verification.

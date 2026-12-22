@@ -267,5 +267,32 @@ class AsyncAgentExecutionTests(unittest.IsolatedAsyncioTestCase):
             )
 
 
+class DependencyPolicyTests(unittest.TestCase):
+    def test_core_requirements_have_no_online_or_paid_ai_deps(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent
+        core_text = (root / "requirements-local-brain.txt").read_text(encoding="utf-8").lower()
+        packages = [
+            line.strip()
+            for line in core_text.splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        forbidden = (
+            "edge-tts",
+            "openai",
+            "anthropic",
+            "google-generativeai",
+            "google-genai",
+            "cohere",
+            "elevenlabs",
+        )
+        for pkg in packages:
+            for banned in forbidden:
+                self.assertNotIn(banned, pkg, f"Core requirements must not include {banned}")
+
+        optional_text = (root / "requirements-tts-optional.txt").read_text(encoding="utf-8").lower()
+        self.assertIn("edge-tts", optional_text)
+
+
 if __name__ == "__main__":
     unittest.main()

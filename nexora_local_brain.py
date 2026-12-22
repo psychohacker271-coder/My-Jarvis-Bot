@@ -459,7 +459,7 @@ async def text_to_speech(
     if edge_tts is None:
         raise HTTPException(
             status_code=503,
-            detail="Optional Edge TTS dependency is not installed. Install requirements-local-brain.txt to enable it.",
+            detail="Optional Edge TTS dependency is not installed. Install requirements-tts-optional.txt to enable it, or use offline TTS options documented in OFFLINE_TTS_EVALUATION.md.",
         )
     companion = str(body.get("companion", "nexora")).lower()
     if companion not in EDGE_VOICE_MAP:

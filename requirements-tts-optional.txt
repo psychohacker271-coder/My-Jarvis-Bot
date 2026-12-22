@@ -1,0 +1,8 @@
+# Optional online TTS fallback for NEXORA Local Brain.
+#
+# NOT required for chat, memory, tools, or local automation.
+# WARNING: edge-tts is an unofficial client for Microsoft Edge's online
+# Read Aloud service. Enabling it requires internet access and sends spoken
+# reply text to Microsoft servers. See OFFLINE_TTS_EVALUATION.md for fully
+# offline open-source alternatives (Piper TTS / Sherpa-ONNX / browser speechSynthesis).
+edge-tts>=7.0,<8
