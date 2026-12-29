@@ -14,6 +14,7 @@ import hmac
 import json
 import os
 import secrets
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -23,6 +24,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, Response
 from nexora_agents import AGENTS, AGENT_GUIDANCE, tool_schemas, execute_tool
+from nexora_task_manager import TaskStore, TaskStateError
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:0.8b")
@@ -40,6 +42,11 @@ ALLOWED_ORIGINS = [
 ACCESS_TOKEN = os.getenv("NEXORA_ACCESS_TOKEN") or secrets.token_urlsafe(32)
 
 app = FastAPI(title="NEXORA Local Brain", version="1.0.0")
+
+# Persistent task database. Override NEXORA_DATA_DIR to choose a portable/user-data folder.
+DATA_DIR = Path(os.getenv("NEXORA_DATA_DIR", str(Path.home() / ".nexora"))).expanduser()
+TASK_STORE = TaskStore(DATA_DIR / "tasks.sqlite3")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -89,6 +96,102 @@ async def health(x_annu_token: str | None = Header(default=None)):
 async def list_agents(x_annu_token: str | None = Header(default=None)):
     check_token(x_annu_token)
     return {"agents": AGENTS, "local_only": True, "paid_api_required": False}
+
+
+@app.get("/tasks")
+async def get_tasks(
+    status: str | None = None,
+    limit: int = 100,
+    x_annu_token: str | None = Header(default=None),
+):
+    """List persisted tasks. Task creation defaults to requiring explicit approval."""
+    check_token(x_annu_token)
+    try:
+        return {"tasks": TASK_STORE.list(status=status, limit=limit)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/tasks", status_code=201)
+async def create_task(request: Request, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    body = await request.json()
+    title = str(body.get("title", "")).strip()
+    agent_id = str(body.get("agent_id", "nexora")).lower()
+    if agent_id not in AGENTS:
+        raise HTTPException(status_code=400, detail="Unknown agent_id")
+    payload = body.get("payload") or {}
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="payload must be a JSON object")
+    try:
+        # API-created tasks ALWAYS require approval; clients cannot bypass this gate.
+        return {"task": TASK_STORE.create(title, agent_id, payload, approval_required=True)}
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/tasks/{task_id}/approve")
+async def approve_task(task_id: str, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    try:
+        return {"task": TASK_STORE.approve(task_id)}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except TaskStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/tasks/{task_id}/start")
+async def start_task(task_id: str, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    try:
+        return {"task": TASK_STORE.start(task_id)}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except TaskStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/tasks/{task_id}/complete")
+async def complete_task(request: Request, task_id: str, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    body = await request.json()
+    evidence = body.get("verification")
+    if not isinstance(evidence, dict) or evidence.get("verified") is not True:
+        raise HTTPException(status_code=400, detail="Trusted verification evidence with verified=true is required")
+    try:
+        return {"task": TASK_STORE.complete(task_id, evidence)}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except TaskStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/tasks/{task_id}/fail")
+async def fail_task(request: Request, task_id: str, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    body = await request.json()
+    try:
+        return {"task": TASK_STORE.fail(task_id, str(body.get("reason", "")))}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except TaskStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/tasks/{task_id}/cancel")
+async def cancel_task(task_id: str, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    try:
+        return {"task": TASK_STORE.cancel(task_id)}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except TaskStateError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @app.post("/chat")
