@@ -1,0 +1,15 @@
+name: Cloud API integration
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install fastapi httpx uvicorn
+      - run: python -m unittest -v test_nexora_cloud_state test_nexora_cloud_api
+      - run: python -m py_compile nexora_cloud_api.py nexora_cloud_state.py nexora_remote_brain.py
