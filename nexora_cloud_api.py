@@ -32,6 +32,15 @@ def current(device:str,authorization:str|None=Header(None)):
 def select(device:str,body:Selection,authorization:str|None=Header(None)):
     try: return {"agent":state.select(identity(authorization),device,body.agent)}
     except ValueError as e: raise HTTPException(400,str(e))
+@app.get("/devices/{device}/history")
+def history(device:str,limit:int=30,authorization:str|None=Header(None)):
+    user=identity(authorization)
+    try:
+        agent=state.selected(user,device)
+        return {"agent":agent,"messages":state.history(user,agent,limit)}
+    except ValueError as e:
+        raise HTTPException(400,str(e))
+
 @app.post("/devices/{device}/chat")
 async def chat(device:str,body:Chat,authorization:str|None=Header(None)):
     user=identity(authorization)
