@@ -10,7 +10,7 @@ state=State(os.getenv("NEXORA_STATE_PATH","nexora-state.db"))
 class Selection(BaseModel):
     agent:str
 class Chat(BaseModel):
-    message:str=Field(min_length=1,max_length=16000)
+    message:str=Field(min_length=1,max_length=16000,pattern=r"\\S")
 def identity(authorization:str|None):
     expected=os.getenv("NEXORA_USER_TOKEN")
     if not expected:
