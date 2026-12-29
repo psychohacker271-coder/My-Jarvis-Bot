@@ -1,11 +1,17 @@
 """Cloud API prototype. Do not expose without TLS and managed authentication."""
 import os, hmac
+import asyncio
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from nexora_cloud_state import State, AGENTS
 from nexora_remote_brain import RemoteBrain
 
-app=FastAPI(title="NEXORA Cloud")
+@asynccontextmanager
+async def lifespan(app):
+    yield
+
+app=FastAPI(title="NEXORA Cloud",lifespan=lifespan)
 state=State(os.getenv("NEXORA_STATE_PATH","nexora-state.db"))
 class Selection(BaseModel):
     agent:str
@@ -51,7 +57,7 @@ async def chat(device:str,body:Chat,authorization:str|None=Header(None)):
     history=state.history(user,agent,20)
     system={"role":"system","content":f"You are {agent}, a helpful, age-appropriate AI assistant. Never claim to have performed actions you did not perform."}
     try:
-        reply=await RemoteBrain().reply([system,*history,{"role":"user","content":body.message}])
+        reply=await asyncio.wait_for(RemoteBrain().reply([system,*history,{"role":"user","content":body.message}]),timeout=65)
     except Exception:
         raise HTTPException(502,"Remote brain unavailable")
     if not isinstance(reply,str) or not reply.strip():
