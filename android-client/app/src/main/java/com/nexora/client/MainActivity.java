@@ -27,13 +27,14 @@ public class MainActivity extends Activity {
   select.setOnClickListener(v->request("PUT","/devices/phone/assistant",json("agent",agents.getSelectedItem().toString()),false));
   send.setOnClickListener(v->{String m=message.getText().toString().trim();if(!m.isEmpty()){message.setText("");request("POST","/devices/phone/chat",json("message",m),true);}});
  }
+ byte[] readBytes(InputStream in) throws IOException {ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);return out.toByteArray();}
  JSONObject json(String k,String v){JSONObject j=new JSONObject();try{j.put(k,v);}catch(Exception ignored){}return j;}
  void request(String method,String path,JSONObject data,boolean chat){
   String base=endpoint.getText().toString().trim(), key=token.getText().toString();
   if(!base.startsWith("https://")||key.isEmpty()){output.append("\nEnter HTTPS URL and token.");return;}
   output.append("\nConnecting…");
   worker.execute(()->{HttpURLConnection c=null;String result;
-   try{c=(HttpURLConnection)new URL(base.replaceAll("/+$","")+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(65000);c.setRequestProperty("Authorization","Bearer "+key);c.setRequestProperty("Content-Type","application/json");c.setDoOutput(true);try(OutputStream s=c.getOutputStream()){s.write(data.toString().getBytes(StandardCharsets.UTF_8));}int code=c.getResponseCode();if(code!=200)throw new IOException("Server error "+code);try(InputStream s=c.getInputStream()){JSONObject response=new JSONObject(new String(s.readAllBytes(),StandardCharsets.UTF_8));result=chat?response.getString("reply"):"Selected: "+response.getString("agent");}}
+   try{c=(HttpURLConnection)new URL(base.replaceAll("/+$","")+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(65000);c.setRequestProperty("Authorization","Bearer "+key);c.setRequestProperty("Content-Type","application/json");c.setDoOutput(true);try(OutputStream s=c.getOutputStream()){s.write(data.toString().getBytes(StandardCharsets.UTF_8));}int code=c.getResponseCode();if(code!=200)throw new IOException("Server error "+code);try(InputStream s=c.getInputStream()){JSONObject response=new JSONObject(new String(readBytes(s),StandardCharsets.UTF_8));result=chat?response.getString("reply"):"Selected: "+response.getString("agent");}}
    catch(Exception e){result="Request failed: "+e.getMessage();}finally{if(c!=null)c.disconnect();}
    String text=result;runOnUiThread(()->output.append("\n"+text));
   });
