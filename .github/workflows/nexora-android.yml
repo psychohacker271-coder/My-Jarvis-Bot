@@ -13,7 +13,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Verify Android SDK\n        run: sdkmanager --list_installed\n
+      - name: Verify Android SDK
+        run: sdkmanager --list_installed
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
