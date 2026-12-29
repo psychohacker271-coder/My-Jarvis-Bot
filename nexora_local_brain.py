@@ -112,6 +112,15 @@ async def get_tasks(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/tasks/{task_id}")
+async def get_task(task_id: str, x_annu_token: str | None = Header(default=None)):
+    check_token(x_annu_token)
+    task = TASK_STORE.get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+    return {"task": task}
+
+
 @app.post("/tasks", status_code=201)
 async def create_task(request: Request, x_annu_token: str | None = Header(default=None)):
     check_token(x_annu_token)
