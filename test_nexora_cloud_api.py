@@ -29,6 +29,12 @@ class API(unittest.TestCase):
             self.assertEqual(r.json(),{"agent":"ryan","reply":"Hello"})
             self.assertEqual(reply.await_args.args[0][-1],{"role":"user","content":"Hi"})
         self.assertEqual([x["content"] for x in state.history("owner","ryan")],["Hi","Hello"])
+    def test_history(self):
+        state.append("owner","nexora","user","saved")
+        self.assertEqual(self.client.get("/devices/phone/history").status_code,401)
+        r=self.client.get("/devices/phone/history",headers=self.auth)
+        self.assertEqual(r.json()["messages"][0]["content"],"saved")
+        self.assertEqual(self.client.get("/devices/phone/history?limit=101",headers=self.auth).status_code,400)
     def test_invalid_and_failure(self):
         self.assertEqual(self.client.put("/devices/phone/assistant",headers=self.auth,json={"agent":"invalid"}).status_code,400)
         self.assertEqual(self.client.post("/devices/phone/chat",headers=self.auth,json={"message":" "}).status_code,422)
